@@ -1,0 +1,133 @@
+{
+  "title": "Tenmomo Consumer Fee Datasets 2026",
+  "id": "your-kaggle-account/tenmomo-consumer-fee-datasets-2026",
+  "subtitle": "Primary-source US consumer fee studies in CSV and JSON",
+  "description": "234 records across 15 Tenmomo studies on U.S. consumer fees, prices, and policies. See the [Tenmomo Press and Data Hub](https://tenmomo.com/press) for the original studies and methodology. When reusing these datasets, credit Tenmomo, link to the underlying study and to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and indicate any changes.",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0"
+    }
+  ],
+  "resources": [
+    {
+      "path": "airline-carryon-bag-fees-index-2026.csv",
+      "description": "Airline carry-on and gate-check fees (CSV)"
+    },
+    {
+      "path": "airline-carryon-bag-fees-index-2026.json",
+      "description": "Airline carry-on and gate-check fees (JSON)"
+    },
+    {
+      "path": "airport-duty-free-currency-exchange-dcc-fees-index-2026.csv",
+      "description": "Airport currency exchange and conversion fees (CSV)"
+    },
+    {
+      "path": "airport-duty-free-currency-exchange-dcc-fees-index-2026.json",
+      "description": "Airport currency exchange and conversion fees (JSON)"
+    },
+    {
+      "path": "apartment-application-broker-move-in-amenity-pet-rent-fees-index-2026.csv",
+      "description": "Apartment application, move-in and pet fees (CSV)"
+    },
+    {
+      "path": "apartment-application-broker-move-in-amenity-pet-rent-fees-index-2026.json",
+      "description": "Apartment application, move-in and pet fees (JSON)"
+    },
+    {
+      "path": "auto-dealer-doc-fees-index-2026.csv",
+      "description": "Auto dealer documentation fees (CSV)"
+    },
+    {
+      "path": "auto-dealer-doc-fees-index-2026.json",
+      "description": "Auto dealer documentation fees (JSON)"
+    },
+    {
+      "path": "bank-checking-overdraft-maintenance-fees-index-2026.csv",
+      "description": "Checking account maintenance and overdraft fees (CSV)"
+    },
+    {
+      "path": "bank-checking-overdraft-maintenance-fees-index-2026.json",
+      "description": "Checking account maintenance and overdraft fees (JSON)"
+    },
+    {
+      "path": "car-wash-membership-cancel-billing-trap-fees-index-2026.csv",
+      "description": "Car wash membership billing and cancellation (CSV)"
+    },
+    {
+      "path": "car-wash-membership-cancel-billing-trap-fees-index-2026.json",
+      "description": "Car wash membership billing and cancellation (JSON)"
+    },
+    {
+      "path": "childcare-daycare-registration-waitlist-late-pickup-fees-index-2026.csv",
+      "description": "Childcare registration, waitlist and late pickup fees (CSV)"
+    },
+    {
+      "path": "childcare-daycare-registration-waitlist-late-pickup-fees-index-2026.json",
+      "description": "Childcare registration, waitlist and late pickup fees (JSON)"
+    },
+    {
+      "path": "food-delivery-fees-index-2026.csv",
+      "description": "Food delivery fees (CSV)"
+    },
+    {
+      "path": "food-delivery-fees-index-2026.json",
+      "description": "Food delivery fees (JSON)"
+    },
+    {
+      "path": "gym-cancellation-freeze-fees-index-2026.csv",
+      "description": "Gym cancellation and freeze fees (CSV)"
+    },
+    {
+      "path": "gym-cancellation-freeze-fees-index-2026.json",
+      "description": "Gym cancellation and freeze fees (JSON)"
+    },
+    {
+      "path": "hotel-resort-destination-urban-junk-fees-index-2026.csv",
+      "description": "Hotel resort and destination fees (CSV)"
+    },
+    {
+      "path": "hotel-resort-destination-urban-junk-fees-index-2026.json",
+      "description": "Hotel resort and destination fees (JSON)"
+    },
+    {
+      "path": "private-student-parent-plus-loan-origination-autopay-late-fees-index-2026.csv",
+      "description": "Private student and federal Parent PLUS loan fees (CSV)"
+    },
+    {
+      "path": "private-student-parent-plus-loan-origination-autopay-late-fees-index-2026.json",
+      "description": "Private student and federal Parent PLUS loan fees (JSON)"
+    },
+    {
+      "path": "stadium-parking-tailgate-bag-locker-fees-index-2026.csv",
+      "description": "Stadium parking and bag storage fees (CSV)"
+    },
+    {
+      "path": "stadium-parking-tailgate-bag-locker-fees-index-2026.json",
+      "description": "Stadium parking and bag storage fees (JSON)"
+    },
+    {
+      "path": "store-credit-card-apr-index-2026.csv",
+      "description": "Retail store credit card APRs (CSV)"
+    },
+    {
+      "path": "store-credit-card-apr-index-2026.json",
+      "description": "Retail store credit card APRs (JSON)"
+    },
+    {
+      "path": "ticket-junk-fees-index-2026.csv",
+      "description": "Live-event ticket fees (CSV)"
+    },
+    {
+      "path": "ticket-junk-fees-index-2026.json",
+      "description": "Live-event ticket fees (JSON)"
+    },
+    {
+      "path": "trash-recycling-bulk-pickup-dumpster-rental-overage-fees-index-2026.csv",
+      "description": "Trash, recycling and dumpster rental fees (CSV)"
+    },
+    {
+      "path": "trash-recycling-bulk-pickup-dumpster-rental-overage-fees-index-2026.json",
+      "description": "Trash, recycling and dumpster rental fees (JSON)"
+    }
+  ]
+}

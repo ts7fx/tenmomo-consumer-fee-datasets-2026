@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use these datasets, please cite them using this metadata."
+type: dataset
+title: "Tenmomo Consumer Fee Datasets 2026"
+authors:
+  - family-names: "Song"
+    given-names: "Will"
+    affiliation: "Tenmomo"
+license: CC-BY-4.0
+url: "https://tenmomo.com/press"
+repository: "https://github.com/ts7fx/tenmomo-consumer-fee-datasets-2026"
