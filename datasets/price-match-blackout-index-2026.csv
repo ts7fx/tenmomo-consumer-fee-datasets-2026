@@ -1,0 +1,31 @@
+rank,retailer,competitor_match,holiday_terms,own_price_window,exclusions,policy_page,policy_url
+1,Target,"Ended July 2025; Target prices only","Holiday guarantee: Nov 1–Dec 24 buys adjusted through Dec 24","14 days","Clearance, Circle Bonuses, coupons; separate Target Plus terms","Price Match Guarantee",https://www.target.com/help/articles/policies-guidelines/price-match-guarantee
+2,"Best Buy",Yes,"Competitor blackout Nov 19–30; own prices Oct 30–Dec 31 through Jan 15, 2027","15 days; 60 Plus/Total","Marketplace, open-box, paid membership prices","Price Match Guarantee",https://www.bestbuy.com/site/help-topics/price-match-guarantee/pcmcat290300050002.c
+3,"The Home Depot",Yes,"One-time, seasonal and special-event sales excluded","30 days","Clearance, special orders, mail-in offers, marketplace","Price Match & Inquiries",https://www.homedepot.com/c/price-match-and-price-check
+4,Lowe's,Yes,"Black Friday and holiday promotions excluded","Not published","Clearance, clubs, marketplace; no coupon stacking","Lowest Price Guarantee",https://www.lowes.com/l/about/lowest-price-guarantee
+5,Costco,No,"No formal blackout on own price drops","30 days","Clearance; Costco.com vs. warehouse not matched","Customer Service terms",https://customerservice.costco.com/app/answers/answer_view/a_id/628/~/price-match---costco.com-orders
+6,Walmart,No,"""Deals Events"" excluded","0 days","Marketplace, Rollbacks, clearance","Price Match Policy",https://www.walmart.com/help/article/walmart-price-match-policy/6295d9e1a501489b9aa40a60c899b288
+7,Amazon,No,N/A,"0 days","No post-purchase adjustments","Not published (no official policy page cited)",
+8,Macy's,No,"Holiday guarantee: Nov 12–Dec 24 buys through Dec 24","10 days","Last Act, marketplace, coupons","Holiday Price Match Guarantee",https://www.macys.com/customer-service/articles/how-can-i-get-a-price-adjustment
+9,Nordstrom,"No (since May 2025)","Full-price purchases only","10 days","Sale purchases, marketplace","Pricing Policy",https://www.nordstrom.com/browse/customer-service/policy/pricing-policy
+10,Bloomingdale's,No,"Flash promotions and coupons can't stack","10 days","Clearance, marketplace","Shipping & FAQ",https://www.bloomingdales.com/customer-service/articles/am-i-able-to-receive-a-price-or-promotion-adjustment
+11,Kohl's,"In store only, local print ads","Competitor doorbusters excluded Thanksgiving–Cyber Week","14 days","Online-only prices, Kohl's Cash, coupons","Store Price Match FAQ",https://www.kohls.com/faq/article/90
+12,"Dick's Sporting Goods",Yes,"No calendar blackout published","14 days","Items >80% off, clubs, member-only promos","Best Price Guarantee FAQs",https://www.dickssportinggoods.com/s/policy/price-match-policy
+13,REI,No,"No date blackout on full-price gear","14 days","REI Outlet","Price Adjustment Policy",https://www.rei.com/help/price-adjustment
+14,Staples,"Amazon.com + omnichannel","Black Friday and Cyber Monday excluded","14 days","Clearance, clubs, mail-in offers","Price Match Guarantee",https://www.staples.com/stores/price-match-guarantee
+15,"Office Depot / OfficeMax","Omnichannel + Amazon-sold","Black Friday and Cyber Monday excluded","14 days","Clearance, mail-in offers, marketplace","Price Match Policy",https://www.officedepot.com/l/help/price-match
+16,PetSmart,"Yes, in store","Special-event prices excluded","0 days (time of purchase)","Marketplaces, BOGO, mail-in offers","Price Match Promise",https://www.petsmart.com/help/returns-and-refunds-H0008b.html
+17,Petco,"Rx pharmacy only","N/A for general retail","0 days","Autoship first-order promos, clearance","Pharmacy Price Match",https://www.petco.com/price-match
+18,Chewy,No,N/A,"0 days","No adjustments on past orders","Store & Autoship Terms",https://www.chewy.com/app/content/terms
+19,"Academy Sports + Outdoors","Yes, beats by 5%","Timed events and doorbusters excluded","14 days","Clearance, clubs, marketplace","Price Match Guarantee",https://www.academy.com/price-match-guarantee
+20,"B&H Photo Video","Case by case","Doorbusters excluded; discretionary","30 days (holiday orders through Jan 31, 2027)","Marketplace, grey-market, open-box","Price Match Guarantee",https://www.bhphotovideo.com/find/HelpCenter/priceMatch.jsp
+21,Crutchfield,"Manufacturer sites only","No holiday blackout","60 days","Must be in stock","Price Protection & Matching",https://www.crutchfield.com/support/pricematching.aspx
+22,"Micro Center","Yes, in store","Competitor Black Friday / Cyber Monday excluded","30 days (15 on PCs, GPUs, CPUs)","Open-box, refurbished, mail-in offers","Price Match Policy",https://community.microcenter.com/kb/articles/6-do-you-price-match
+23,Apple,"Not published","Black Friday and limited-time sales excluded","14 days","Third-party accessories, carrier deals","US Retail Sales Policies",https://www.apple.com/legal/sales-support/sales-policies/retail_us.html
+24,Dell,"Yes, capped at 10% off Dell's price","Nov 1–Dec 29 buys through Jan 15, 2027","30 days from invoice","Coupons, Daily Deals, Outlet","Price Match & Low Price Guarantee",https://www.dell.com/en-us/shop/dell-experience/lp/price-match-guarantee
+25,HP,Yes,"Competitor BFCM excluded; Nov 2–28 orders through Jan 15, 2027","30 days from delivery","Coupons, clubs, open-box","Price Match Policy",https://www.hp.com/us-en/shop/pcv/pricematch
+26,Lenovo,Yes,"Nov 2–Dec 13 orders through Jan 27, 2027","30 days from invoice","Coupons, custom builds, Outlet","Shopping FAQ & Holiday Guarantee",https://www.lenovo.com/us/en/shopping-faq/
+27,Sephora,No,N/A,"0 days","No adjustments on sale tiers","Not published (no official policy page cited)",
+28,"Ulta Beauty",No,N/A,"0 days","No formal adjustment policy","Product & Return Policy Terms",https://www.ulta.com/guestservices/all
+29,"Williams Sonoma","Named list, day of purchase","Limited-time and storewide sales excluded","0 days","Prior purchases, coupon prices, clubs","Price Match Guarantee",https://www.williams-sonoma.com/customer-service/price-matching-policy/
+30,"Crate & Barrel","Named list, day of purchase","Limited-time and storewide sales excluded","0 days","Private label, coupon prices, clubs","Price Match Guarantee",https://www.crateandbarrel.com/customer-service/faqs

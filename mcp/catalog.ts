@@ -2,10 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { z } from "zod";
 
 const source = z.object({ label: z.string(), url: z.url() });
-const column = z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.number())]);
+const column = z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.number()),
+  z.array(z.array(z.number().nullable())), z.record(z.string(), z.number())]);
 export const recordSchema = z.object({
-  rank: z.int().positive(), retailer: z.string(), category: z.string(),
-  policy_page: z.string(), policy_url: z.url(),
+  rank: z.int().positive(), retailer: z.string(), category: z.string().optional(),
+  policy_page: z.string().optional(), policy_url: z.url().optional(),
   policy_extra_label: z.string().optional(), policy_extra_url: z.url().optional()
 }).catchall(column);
 const studySchema = z.object({
@@ -13,9 +14,21 @@ const studySchema = z.object({
   measured_date: z.iso.date(), total_records: z.int(), publisher: z.object({ name: z.string() }),
   license: z.string(), license_url: z.url(), attribution_html: z.string(), records: z.array(recordSchema)
 });
+const pageFields = { title: z.string(), description: z.string(), url: z.url() };
+export const calculatorSchema = z.object({
+  kind: z.literal("calculator"), ...pageFields, embed_url: z.url(), source_url: z.url()
+});
+export const pageSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("report"), ...pageFields }), calculatorSchema
+]);
+export const pages = freeze(z.array(pageSchema).parse(
+  JSON.parse(readFileSync(new URL("../catalog/pages.json", import.meta.url), "utf8"))
+));
+export const calculators = pages.filter(page => page.kind === "calculator");
+
 export const citationSchema = z.object({
   study_url: z.url(), press_url: z.url(), measured_date: z.string(), publisher: z.string(),
-  license: z.string(), license_url: z.url(), attribution_html: z.string()
+  license: z.string(), license_url: z.url(), attribution_html: z.string(), calculator_urls: z.array(z.url())
 });
 export const hitSchema = z.object({
   dataset: z.string(), record: recordSchema, citation: citationSchema, sources: z.array(source)
@@ -23,6 +36,7 @@ export const hitSchema = z.object({
 export const metadataSchema = z.object({
   id: z.string(), title: z.string(), category: z.string(), description: z.string(),
   row_count: z.int(), columns: z.array(z.string()), source_hosts: z.array(z.string()),
+  downloads: z.object({ csv: z.url(), json: z.url() }),
   resource_uri: z.string(), citation: citationSchema, primary_sources: z.array(source).optional()
 });
 export type Hit = z.infer<typeof hitSchema>;
@@ -52,12 +66,13 @@ function indexStudy(file: string) {
   const citation = freeze({
     study_url: study.url, press_url: "https://tenmomo.com/press", measured_date: study.measured_date,
     publisher: study.publisher.name, license: study.license, license_url: study.license_url,
-    attribution_html: study.attribution_html
+    attribution_html: study.attribution_html,
+    calculator_urls: calculators.filter(page => page.source_url === study.url).map(page => page.url)
   });
   const references = new Map<string, Source>();
   const columns = new Set<string>();
   const rows = study.records.map(record => {
-    const sources = [{ label: record.policy_page, url: record.policy_url }];
+    const sources = record.policy_url ? [{ label: record.policy_page ?? record.retailer, url: record.policy_url }] : [];
     if (record.policy_extra_url && record.policy_extra_label) {
       sources.push({ label: record.policy_extra_label, url: record.policy_extra_url });
     }
@@ -65,20 +80,21 @@ function indexStudy(file: string) {
     const terms: string[] = [];
     for (const [key, value] of Object.entries(record)) {
       columns.add(key);
-      if (value != null && !key.startsWith("policy_")) terms.push(key, String(value));
+      if (value != null && !key.startsWith("policy_")) terms.push(key, typeof value === "object" ? JSON.stringify(value) : String(value));
     }
     const category = normalize([study.beat, id, record.category].join(" "));
     const feeText = normalize([id, ...terms].join(" "));
     // Some card rows identify the issuer only in the policy citation.
     const issuer = id === "store-credit-card-apr-index-2026" ? record.policy_page : "";
     const provider = normalize([record.retailer, record.brand, issuer].join(" "));
-    const keyword = normalize([feeText, category, ...sources.flatMap(s => [s.label, s.url])].join(" "));
+    const keyword = normalize([feeText, category, study.title, study.description, record.policy_page, ...sources.flatMap(s => [s.label, s.url])].join(" "));
     return { category, provider, feeText, keyword, hit: freeze({ dataset: id, record, citation, sources }) };
   });
   const primarySources = freeze([...references.values()]);
   const metadata: Metadata = freeze({
     id, title: study.title, category: study.beat, description: study.description,
     row_count: rows.length, columns: [...columns], source_hosts: [...new Set(primarySources.map(s => new URL(s.url).hostname))].sort(),
+    downloads: { csv: `https://tenmomo.com/datasets/${id}.csv`, json: `https://tenmomo.com/datasets/${id}.json` },
     resource_uri: `tenmomo://datasets/${id}`, citation
   });
   return { id, json, rows, metadata, primarySources };

@@ -8,11 +8,11 @@ Run these commands from the repository root with Node.js 20 or later.
 npm ci
 npm test
 npm pack
-npm install --global ./tenmomo-consumer-fees-mcp-1.0.0.tgz
+npm install --global ./tenmomo-consumer-fees-mcp-2026.12.1.tgz
 tenmomo-fees query_fees '{"provider":"Allegiant","category":"airline"}'
 ```
 
-The archive includes the compiled CLI, TypeScript declarations, the 15 JSON exports, their attribution and the license. Dependency installation requires network access or a populated npm cache. The installed server operates offline from any working directory.
+The archive includes the compiled CLI, TypeScript declarations, the 26 JSON exports, the report and calculator catalog, their attribution and the license. Dependency installation requires network access or a populated npm cache. The installed server operates offline from any working directory.
 
 ### Claude Desktop, Cursor, Windsurf and Antigravity
 
@@ -55,14 +55,14 @@ From the built checkout:
 npx --yes --offline --package=. tenmomo-fees list_datasets
 ```
 
-After a maintainer publishes version 1.0.0 to npm, this pinned configuration can fetch the package on first use.
+After a maintainer publishes version 2026.12.1 to npm, this pinned configuration can fetch the package on first use.
 
 ```json
 {
   "mcpServers": {
     "tenmomo-fees": {
       "command": "npx",
-      "args": ["--yes", "@tenmomo/consumer-fees-mcp@1.0.0", "stdio"]
+      "args": ["--yes", "@tenmomo/consumer-fees-mcp@2026.12.1", "stdio"]
     }
   }
 }
@@ -76,7 +76,7 @@ After a maintainer publishes version 1.0.0 to npm, this pinned configuration can
 mcp-publisher validate server.json
 # Maintainer release and submission
 npm publish --access public
-npm view @tenmomo/consumer-fees-mcp@1.0.0 version
+npm view @tenmomo/consumer-fees-mcp@2026.12.1 version
 mcp-publisher login github
 mcp-publisher publish
 ```

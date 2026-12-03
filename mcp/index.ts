@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { allRows, getStudy, hitSchema, metadataSchema, normalize, studies } from "./catalog.js";
+import { allRows, getStudy, hitSchema, metadataSchema, normalize, pageSchema, pages, studies } from "./catalog.js";
 import { estimateInput, estimateOutput, estimateTrueTotal } from "./estimate.js";
 export { estimateTrueTotal };
 export type { Hit } from "./catalog.js";
@@ -7,6 +7,7 @@ export type { Hit } from "./catalog.js";
 const term = z.string().trim().min(1).max(180).regex(/[\p{L}\p{N}]/u, "Include a letter or digit.");
 const dataset = term.describe("Exact dataset ID from list_datasets.");
 const listInput = z.strictObject({
+  keyword: term.optional().describe("Search study metadata, annual report and calculator titles, descriptions and URLs."),
   include_sources: z.boolean().optional().describe("Include every original primary policy label and URL in the catalog.")
 });
 const queryInput = z.strictObject({
@@ -23,8 +24,12 @@ const compareInput = z.strictObject({
   providers: z.array(term).min(2).max(8).describe("Two to eight distinct names in display order. Partial names can match multiple records.")
 });
 export function listDatasets(args: z.input<typeof listInput> = {}) {
-  const { include_sources } = listInput.parse(args);
-  return { datasets: studies.map(s => include_sources ? { ...s.metadata, primary_sources: s.primarySources } : s.metadata) };
+  const { include_sources, keyword } = listInput.parse(args);
+  const terms = tokens(keyword);
+  const datasets = studies.filter(({ metadata: m }) =>
+    matches(normalize([m.id, m.title, m.category, m.description, m.citation.study_url].join(" ")), terms)
+  ).map(s => include_sources ? { ...s.metadata, primary_sources: s.primarySources } : s.metadata);
+  return { datasets, pages: pages.filter(page => matches(normalize(Object.values(page).join(" ")), terms)) };
 }
 function tokens(value?: string) {
   return value ? normalize(value).split(" ") : [];
@@ -63,8 +68,8 @@ function tool<I extends z.ZodObject, O extends z.ZodObject>(
   return { description, inputSchema, outputSchema, run: (args: unknown) => call(inputSchema.parse(args) as z.input<I>) };
 }
 export const tools = {
-  list_datasets: tool("List offline 2026 US fee studies with measurement dates, source hosts, citation and license.", listInput,
-    z.object({ datasets: z.array(metadataSchema) }), listDatasets),
+  list_datasets: tool("Search the fee studies, annual report and interactive calculators. Includes citations, measurement dates and live links.", listInput,
+    z.object({ datasets: z.array(metadataSchema), pages: z.array(pageSchema) }), listDatasets),
   query_fees: tool("Find cited rows. Filters combine with AND. Results preserve original units, nulls and policy terms.", queryInput,
     z.object({ total: z.int(), offset: z.int(), next_offset: z.int().nullable(), rows: z.array(hitSchema) }), queryFees),
   compare_merchant_or_carrier: tool("Compare named providers within one study. Each provider has zero or more original, cited records.", compareInput,

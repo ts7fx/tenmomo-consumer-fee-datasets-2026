@@ -1,18 +1,26 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ts7fx/consumer-fees",
-  "description": "Query cited US consumer fees, compare providers and estimate selected costs offline.",
+  "description": "Search 26 US fee studies, compare providers and find cited calculators offline.",
   "repository": {
     "url": "https://github.com/ts7fx/tenmomo-consumer-fee-datasets-2026",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "2026.12.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@tenmomo/consumer-fees-mcp",
-      "version": "1.0.0",
-      "transport": { "type": "stdio" }
+      "version": "2026.12.1",
+      "transport": {
+        "type": "stdio"
+      }
     }
-  ]
+  ],
+  "websiteUrl": "https://tenmomo.com/press",
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "conceptDoi": "10.5281/zenodo.24749358"
+    }
+  }
 }

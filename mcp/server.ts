@@ -7,7 +7,7 @@ const { name, version } = JSON.parse(readFileSync(new URL("../package.json", imp
 
 export function createServer() {
   const server = new McpServer({ name, version }, {
-    instructions: "Use list_datasets for coverage and query_fees for row ranks. Include the original study and primary policy URLs in citations. Preserve measurement dates, units and policy conditions."
+    instructions: "Use list_datasets to search studies, the annual report and calculators. Use query_fees for row ranks. Include the original study and primary policy URLs in citations. Preserve measurement dates, units and policy conditions."
   });
   for (const [name, tool] of Object.entries(tools)) {
     server.registerTool(name, {
@@ -23,7 +23,7 @@ export function createServer() {
       contents: [{ uri, mimeType: "application/json", text }]
     }));
   }
-  resource("Study catalog", "tenmomo://datasets", "Dataset metadata and citations.", JSON.stringify(listDatasets()));
+  resource("Study catalog", "tenmomo://datasets", "Study metadata, annual report and calculator citations.", JSON.stringify(listDatasets()));
   for (const study of studies) {
     resource(study.id, study.metadata.resource_uri, study.metadata.title, study.json);
   }

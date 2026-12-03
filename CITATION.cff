@@ -9,3 +9,8 @@ authors:
 license: CC-BY-4.0
 url: "https://tenmomo.com/press"
 repository: "https://github.com/ts7fx/tenmomo-consumer-fee-datasets-2026"
+version: "v2026.12.1"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24749358"
+    description: "Concept DOI for all versions of the collection."

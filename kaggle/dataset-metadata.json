@@ -2,7 +2,7 @@
   "title": "Tenmomo Consumer Fee Datasets 2026",
   "id": "your-kaggle-account/tenmomo-consumer-fee-datasets-2026",
   "subtitle": "Primary-source US consumer fee studies in CSV and JSON",
-  "description": "234 records across 15 Tenmomo studies on U.S. consumer fees, prices, and policies. See the [Tenmomo Press and Data Hub](https://tenmomo.com/press) for the original studies and methodology. When reusing these datasets, credit Tenmomo, link to the underlying study and to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and indicate any changes.",
+  "description": "383 records across 26 Tenmomo studies on U.S. consumer fees, prices, and policies. See the [Tenmomo Press and Data Hub](https://tenmomo.com/press) for the original studies and methodology. When reusing these datasets, credit Tenmomo, link to the underlying study and to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and indicate any changes.",
   "licenses": [
     {
       "name": "CC-BY-4.0"
@@ -10,12 +10,36 @@
   ],
   "resources": [
     {
+      "path": "529-college-savings-plan-admin-expense-ratio-clawback-fees-index-2026.csv",
+      "description": "US 529 College Savings Plan Fees, Expense Ratios & State Tax Clawbacks Index 2026 (CSV)"
+    },
+    {
+      "path": "529-college-savings-plan-admin-expense-ratio-clawback-fees-index-2026.json",
+      "description": "US 529 College Savings Plan Fees, Expense Ratios & State Tax Clawbacks Index 2026 (JSON)"
+    },
+    {
       "path": "airline-carryon-bag-fees-index-2026.csv",
       "description": "Airline carry-on and gate-check fees (CSV)"
     },
     {
       "path": "airline-carryon-bag-fees-index-2026.json",
       "description": "Airline carry-on and gate-check fees (JSON)"
+    },
+    {
+      "path": "airline-change-cancel-basic-economy-fees-index-2026.csv",
+      "description": "US Airline Change, Cancellation & Basic Economy Fees Index 2026 (CSV)"
+    },
+    {
+      "path": "airline-change-cancel-basic-economy-fees-index-2026.json",
+      "description": "US Airline Change, Cancellation & Basic Economy Fees Index 2026 (JSON)"
+    },
+    {
+      "path": "airline-hotel-points-expiration-reinstatement-fees-index-2026.csv",
+      "description": "US Airline & Hotel Loyalty Points Expiration, Inactivity & Reinstatement Fees Index 2026 (CSV)"
+    },
+    {
+      "path": "airline-hotel-points-expiration-reinstatement-fees-index-2026.json",
+      "description": "US Airline & Hotel Loyalty Points Expiration, Inactivity & Reinstatement Fees Index 2026 (JSON)"
     },
     {
       "path": "airport-duty-free-currency-exchange-dcc-fees-index-2026.csv",
@@ -42,12 +66,36 @@
       "description": "Auto dealer documentation fees (JSON)"
     },
     {
+      "path": "auto-insurance-short-rate-cancellation-fees-index-2026.csv",
+      "description": "US Auto Insurance Mid-Term Cancellation Fees, Short-Rate Penalties, Pay-in-Full Discounts & Installment Fees Index 2026 (CSV)"
+    },
+    {
+      "path": "auto-insurance-short-rate-cancellation-fees-index-2026.json",
+      "description": "US Auto Insurance Mid-Term Cancellation Fees, Short-Rate Penalties, Pay-in-Full Discounts & Installment Fees Index 2026 (JSON)"
+    },
+    {
+      "path": "auto-rental-young-driver-additional-driver-fees-index-2026.csv",
+      "description": "US Auto Rental Young-Driver, Additional-Driver & Underage Fee Waiver Index 2026 (CSV)"
+    },
+    {
+      "path": "auto-rental-young-driver-additional-driver-fees-index-2026.json",
+      "description": "US Auto Rental Young-Driver, Additional-Driver & Underage Fee Waiver Index 2026 (JSON)"
+    },
+    {
       "path": "bank-checking-overdraft-maintenance-fees-index-2026.csv",
       "description": "Checking account maintenance and overdraft fees (CSV)"
     },
     {
       "path": "bank-checking-overdraft-maintenance-fees-index-2026.json",
       "description": "Checking account maintenance and overdraft fees (JSON)"
+    },
+    {
+      "path": "beauty-opened-return-policies-index-2026.csv",
+      "description": "Beauty Opened Return Policies Index 2026 (CSV)"
+    },
+    {
+      "path": "beauty-opened-return-policies-index-2026.json",
+      "description": "Beauty Opened Return Policies Index 2026 (JSON)"
     },
     {
       "path": "car-wash-membership-cancel-billing-trap-fees-index-2026.csv",
@@ -64,6 +112,22 @@
     {
       "path": "childcare-daycare-registration-waitlist-late-pickup-fees-index-2026.json",
       "description": "Childcare registration, waitlist and late pickup fees (JSON)"
+    },
+    {
+      "path": "coffee-maker-return-policies-index-2026.csv",
+      "description": "Coffee Maker Return Policies and Where Shipping Is Free (CSV)"
+    },
+    {
+      "path": "coffee-maker-return-policies-index-2026.json",
+      "description": "Coffee Maker Return Policies and Where Shipping Is Free (JSON)"
+    },
+    {
+      "path": "college-textbook-inclusive-access-opt-out-fees-index-2026.csv",
+      "description": "US College Textbook Inclusive Access & Opt-Out Fees Index 2026 (CSV)"
+    },
+    {
+      "path": "college-textbook-inclusive-access-opt-out-fees-index-2026.json",
+      "description": "US College Textbook Inclusive Access & Opt-Out Fees Index 2026 (JSON)"
     },
     {
       "path": "food-delivery-fees-index-2026.csv",
@@ -88,6 +152,22 @@
     {
       "path": "hotel-resort-destination-urban-junk-fees-index-2026.json",
       "description": "Hotel resort and destination fees (JSON)"
+    },
+    {
+      "path": "national-park-recreation-gov-timed-entry-cancel-fees-index-2026.csv",
+      "description": "US National Park & Recreation.gov Timed-Entry, Reservation & Cancellation Fees Index 2026 (CSV)"
+    },
+    {
+      "path": "national-park-recreation-gov-timed-entry-cancel-fees-index-2026.json",
+      "description": "US National Park & Recreation.gov Timed-Entry, Reservation & Cancellation Fees Index 2026 (JSON)"
+    },
+    {
+      "path": "price-match-blackout-index-2026.csv",
+      "description": "Price-Match Blackout Index 2026 (CSV)"
+    },
+    {
+      "path": "price-match-blackout-index-2026.json",
+      "description": "Price-Match Blackout Index 2026 (JSON)"
     },
     {
       "path": "private-student-parent-plus-loan-origination-autopay-late-fees-index-2026.csv",
@@ -128,6 +208,14 @@
     {
       "path": "trash-recycling-bulk-pickup-dumpster-rental-overage-fees-index-2026.json",
       "description": "Trash, recycling and dumpster rental fees (JSON)"
+    },
+    {
+      "path": "winter-airline-checked-ski-bag-fees-index-2026.csv",
+      "description": "Winter 2026 Checked Bag and Ski Fees by US Airline (CSV)"
+    },
+    {
+      "path": "winter-airline-checked-ski-bag-fees-index-2026.json",
+      "description": "Winter 2026 Checked Bag and Ski Fees by US Airline (JSON)"
     }
   ]
 }

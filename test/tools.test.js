@@ -13,8 +13,8 @@ test("pagination covers each row exactly once and ends cleanly", () => {
     for (const hit of page.rows) keys.add(hit.dataset + "/" + hit.record.rank);
     offset = page.next_offset;
   } while (offset !== null);
-  assert.equal(keys.size, 234);
-  assert.deepEqual(queryFees({ offset: 300 }), { total: 234, next_offset: null, offset: 300, rows: [] });
+  assert.equal(keys.size, 383);
+  assert.deepEqual(queryFees({ offset: 400 }), { total: 383, next_offset: null, offset: 400, rows: [] });
 });
 
 test("provider, issuer, category, fee type and keyword filters combine", () => {
