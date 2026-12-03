@@ -1,7 +1,7 @@
 {
   "title": "Tenmomo Consumer Fee Datasets 2026",
   "upload_type": "dataset",
-  "description": "<p>234 records from 15 Tenmomo studies on U.S. consumer fees, prices, and policies, with original CSV and JSON exports. See the <a href=\"https://tenmomo.com/press\">Tenmomo Press and Data Hub</a> for source context.</p><ul><li><a href=\"https://tenmomo.com/research/airline-carryon-bag-fees-index-2026\">Airline carry-on and gate-check fees</a></li><li><a href=\"https://tenmomo.com/research/airport-duty-free-currency-exchange-dcc-fees-index-2026\">Airport currency exchange and conversion fees</a></li><li><a href=\"https://tenmomo.com/research/apartment-application-broker-move-in-amenity-pet-rent-fees-index-2026\">Apartment application, move-in and pet fees</a></li><li><a href=\"https://tenmomo.com/research/auto-dealer-doc-fees-index-2026\">Auto dealer documentation fees</a></li><li><a href=\"https://tenmomo.com/research/bank-checking-overdraft-maintenance-fees-index-2026\">Checking account maintenance and overdraft fees</a></li><li><a href=\"https://tenmomo.com/research/car-wash-membership-cancel-billing-trap-fees-index-2026\">Car wash membership billing and cancellation</a></li><li><a href=\"https://tenmomo.com/research/childcare-daycare-registration-waitlist-late-pickup-fees-index-2026\">Childcare registration, waitlist and late pickup fees</a></li><li><a href=\"https://tenmomo.com/research/food-delivery-fees-index-2026\">Food delivery fees</a></li><li><a href=\"https://tenmomo.com/research/gym-cancellation-freeze-fees-index-2026\">Gym cancellation and freeze fees</a></li><li><a href=\"https://tenmomo.com/research/hotel-resort-destination-urban-junk-fees-index-2026\">Hotel resort and destination fees</a></li><li><a href=\"https://tenmomo.com/research/private-student-parent-plus-loan-origination-autopay-late-fees-index-2026\">Private student and federal Parent PLUS loan fees</a></li><li><a href=\"https://tenmomo.com/research/stadium-parking-tailgate-bag-locker-fees-index-2026\">Stadium parking and bag storage fees</a></li><li><a href=\"https://tenmomo.com/research/store-credit-card-apr-index-2026\">Retail store credit card APRs</a></li><li><a href=\"https://tenmomo.com/research/ticket-junk-fees-index-2026\">Live-event ticket fees</a></li><li><a href=\"https://tenmomo.com/research/trash-recycling-bulk-pickup-dumpster-rental-overage-fees-index-2026\">Trash, recycling and dumpster rental fees</a></li></ul>",
+  "description": "<p>383 records from 26 Tenmomo studies on U.S. consumer fees, prices and policies in CSV and JSON. Records include the published policy sources where available. See the <a href=\"https://tenmomo.com/press\">Press and Data Hub</a> for study methods and original exports, the <a href=\"https://tenmomo.com/research/state-of-consumer-hidden-fees-2026\">annual report</a> for context and the <a href=\"https://tenmomo.com/tools\">11 interactive calculators</a> for worked scenarios. Cite the collection across versions using its <a href=\"https://doi.org/10.5281/zenodo.24749358\">Concept DOI</a>.</p>",
   "creators": [
     {
       "name": "Song, Will",
@@ -17,7 +17,32 @@
       "scheme": "url"
     },
     {
+      "identifier": "https://tenmomo.com/research/state-of-consumer-hidden-fees-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/tools",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/529-college-savings-plan-admin-expense-ratio-clawback-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
       "identifier": "https://tenmomo.com/research/airline-carryon-bag-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/airline-change-cancel-basic-economy-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/airline-hotel-points-expiration-reinstatement-fees-index-2026",
       "relation": "isSupplementTo",
       "scheme": "url"
     },
@@ -37,7 +62,22 @@
       "scheme": "url"
     },
     {
+      "identifier": "https://tenmomo.com/research/auto-insurance-short-rate-cancellation-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/auto-rental-young-driver-additional-driver-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
       "identifier": "https://tenmomo.com/research/bank-checking-overdraft-maintenance-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/beauty-opened-return-policies-index-2026",
       "relation": "isSupplementTo",
       "scheme": "url"
     },
@@ -48,6 +88,16 @@
     },
     {
       "identifier": "https://tenmomo.com/research/childcare-daycare-registration-waitlist-late-pickup-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/coffee-maker-return-policies-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/college-textbook-inclusive-access-opt-out-fees-index-2026",
       "relation": "isSupplementTo",
       "scheme": "url"
     },
@@ -63,6 +113,16 @@
     },
     {
       "identifier": "https://tenmomo.com/research/hotel-resort-destination-urban-junk-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/national-park-recreation-gov-timed-entry-cancel-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/price-match-blackout-index-2026",
       "relation": "isSupplementTo",
       "scheme": "url"
     },
@@ -90,6 +150,12 @@
       "identifier": "https://tenmomo.com/research/trash-recycling-bulk-pickup-dumpster-rental-overage-fees-index-2026",
       "relation": "isSupplementTo",
       "scheme": "url"
+    },
+    {
+      "identifier": "https://tenmomo.com/research/winter-airline-checked-ski-bag-fees-index-2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
     }
-  ]
+  ],
+  "version": "v2026.12.1"
 }

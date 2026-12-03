@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getStudy, hitSchema, type Hit } from "./catalog.js";
+import { calculators, calculatorSchema, getStudy, hitSchema, type Hit } from "./catalog.js";
 
 const quantities = z.int().min(1).max(10000);
 const hotel = z.strictObject({
@@ -13,9 +13,9 @@ const carWash = z.strictObject({
   kind: z.literal("car_wash"), price: z.enum(["monthly", "single"]), quantity: quantities
 });
 const scenarios = {
-  hotel_stay: ["hotel-resort-destination-urban-junk-fees-index-2026", "hotel-resort-fee"],
-  stadium_visit: ["stadium-parking-tailgate-bag-locker-fees-index-2026", "stadium-parking-bag-cost"],
-  car_wash: ["car-wash-membership-cancel-billing-trap-fees-index-2026", "car-wash-membership-breakeven"]
+  hotel_stay: "hotel-resort-destination-urban-junk-fees-index-2026",
+  stadium_visit: "stadium-parking-tailgate-bag-locker-fees-index-2026",
+  car_wash: "car-wash-membership-cancel-billing-trap-fees-index-2026"
 } as const;
 const scenarioSchema = z.discriminatedUnion("kind", [hotel, stadium, carWash]);
 export const estimateInput = z.strictObject({
@@ -29,7 +29,7 @@ const line = z.object({
 });
 export const estimateOutput = z.object({
   currency: z.literal("USD"), base_cents: z.int(), fee_cents: z.int(), total_cents: z.int(),
-  scenario: scenarioSchema, line_items: z.array(line), assumptions: z.string(), calculator_url: z.url(), row: hitSchema
+  scenario: scenarioSchema, line_items: z.array(line), assumptions: z.string(), calculator_url: z.url(), calculator: calculatorSchema, row: hitSchema
 });
 
 function amount(row: Hit, field: string) {
@@ -41,10 +41,12 @@ function amount(row: Hit, field: string) {
 }
 export function estimateTrueTotal(args: z.input<typeof estimateInput>) {
   const { rank, base_cents, scenario } = estimateInput.parse(args);
-  const [dataset, calculator] = scenarios[scenario.kind];
+  const dataset = scenarios[scenario.kind];
   const entry = getStudy(dataset).rows.find(r => r.hit.record.rank === rank);
   if (!entry) throw new Error(`Unknown rank ${rank} in ${dataset}.`);
   const row = entry.hit;
+  const calculator = calculators.find(page => page.source_url === row.citation.study_url);
+  if (!calculator) throw new Error(`Missing calculator citation for ${dataset}.`);
   const line_items: z.infer<typeof line>[] = [];
   function addCharge(field: string, label: string, quantity: number) {
     const value = amount(row, field);
@@ -75,5 +77,5 @@ export function estimateTrueTotal(args: z.input<typeof estimateInput>) {
   }
   const fee_cents = line_items.reduce((sum, item) => sum + item.amount_cents, 0);
   return { currency: "USD" as const, base_cents, fee_cents, total_cents: base_cents + fee_cents,
-    scenario, line_items, assumptions, calculator_url: `https://tenmomo.com/tools#${calculator}`, row };
+    scenario, line_items, assumptions, calculator_url: calculator.url, calculator, row };
 }

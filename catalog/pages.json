@@ -1,0 +1,96 @@
+[
+  {
+    "kind": "report",
+    "title": "2026 State of Consumer Hidden Fees",
+    "description": "Annual report comparing the cost of a bag at the gate, a nightly resort fee, a missed cancellation deadline and a retail return using published US fee schedules.",
+    "url": "https://tenmomo.com/research/state-of-consumer-hidden-fees-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Residential Trash Surcharge Estimator",
+    "description": "Estimate published environmental, fuel, regulatory, and extra-incident charges using audited 2026 hauler schedules.",
+    "url": "https://tenmomo.com/tools#trash-surcharge-estimator",
+    "embed_url": "https://tenmomo.com/embed/calculators/trash-surcharge-estimator",
+    "source_url": "https://tenmomo.com/research/trash-recycling-bulk-pickup-dumpster-rental-overage-fees-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Car-Wash Membership Break-Even & Cancel Cutoff Checker",
+    "description": "Compare monthly unlimited wash plans against single-wash prices and test whether your cancellation timing clears the cutoff.",
+    "url": "https://tenmomo.com/tools#car-wash-membership-breakeven",
+    "embed_url": "https://tenmomo.com/embed/calculators/car-wash-membership-breakeven",
+    "source_url": "https://tenmomo.com/research/car-wash-membership-cancel-billing-trap-fees-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Stadium Gate + Bag-Locker True-Cost Calculator",
+    "description": "Model event-day parking and bag-locker fees from posted 2026 US stadium and ballpark policies.",
+    "url": "https://tenmomo.com/tools#stadium-parking-bag-cost",
+    "embed_url": "https://tenmomo.com/embed/calculators/stadium-parking-bag-cost",
+    "source_url": "https://tenmomo.com/research/stadium-parking-tailgate-bag-locker-fees-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Airline Carry-On Sizer & Gate-Check Fee Checker",
+    "description": "Check your packed bag dimensions against 2026 US airline personal-item and overhead sizer limits plus lowest-fare gate rules.",
+    "url": "https://tenmomo.com/tools#airline-carryon-sizer-checker",
+    "embed_url": "https://tenmomo.com/embed/calculators/airline-carryon-sizer-checker",
+    "source_url": "https://tenmomo.com/research/airline-carryon-bag-fees-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Store Credit Card Deferred-Interest Trap Calculator",
+    "description": "See how much retroactive interest can post if a promotional balance is not paid in full before expiration.",
+    "url": "https://tenmomo.com/tools#store-card-deferred-interest",
+    "embed_url": "https://tenmomo.com/embed/calculators/store-card-deferred-interest",
+    "source_url": "https://tenmomo.com/research/store-credit-card-apr-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Hotel Resort Fee Calculator",
+    "description": "Estimate the resort fee and its percentage tax for one room without a waiver. Room charges, flat occupancy taxes and incidental spending are excluded.",
+    "url": "https://tenmomo.com/tools#hotel-resort-fee",
+    "embed_url": "https://tenmomo.com/embed/calculators/hotel-resort-fee",
+    "source_url": "https://tenmomo.com/research/hotel-resort-destination-urban-junk-fees-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Rental Car Toll Fee Calculator",
+    "description": "Estimate the administrative fee on one standard pay-per-use rental of up to 30 days. Use the cited daily schedule outside Puerto Rico. Tolls, congestion fees, violations and prepaid packages are extra.",
+    "url": "https://tenmomo.com/tools#rental-car-toll-fees",
+    "embed_url": "https://tenmomo.com/embed/calculators/rental-car-toll-fees",
+    "source_url": "https://tenmomo.com/research/rental-car-toll-transponder-fees-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Cruise Gratuity Calculator",
+    "description": "Budget nightly onboard gratuities for adults in standard cabins on the listed U.S. dollar schedules. Use the fare and booking conditions shown for your cruise line.",
+    "url": "https://tenmomo.com/tools#cruise-gratuities",
+    "embed_url": "https://tenmomo.com/embed/calculators/cruise-gratuities",
+    "source_url": "https://tenmomo.com/research/cruise-gratuities-cancellation-fees-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "U.S. Passport Book Fee Calculator",
+    "description": "Price one domestic passport book application with optional expedited processing and faster return delivery. Photos and postage to send the application are extra.",
+    "url": "https://tenmomo.com/tools#passport-book-fees",
+    "embed_url": "https://tenmomo.com/embed/calculators/passport-book-fees",
+    "source_url": "https://tenmomo.com/research/passport-expedite-global-entry-tsa-precheck-fees-index-2026"
+  },
+  {
+    "kind": "calculator",
+    "title": "Airline Baggage Fee Calculator",
+    "description": "Compare checked bag, carry-on and overweight fees for your group on U.S. mainland flights.",
+    "url": "https://tenmomo.com/tools#airline-baggage-fee-calculator",
+    "embed_url": "https://tenmomo.com/embed/calculators/airline-baggage-fee-calculator",
+    "source_url": "https://tenmomo.com/tools/airline-baggage-fee-calculator"
+  },
+  {
+    "kind": "calculator",
+    "title": "Credit Card Foreign Transaction Fee Calculator",
+    "description": "Compare 0%, 2.7% and 3% card fees for the same trip. See what ATM fees and paying in your home currency add.",
+    "url": "https://tenmomo.com/tools#credit-card-foreign-transaction-fee-calculator",
+    "embed_url": "https://tenmomo.com/embed/calculators/credit-card-foreign-transaction-fee-calculator",
+    "source_url": "https://tenmomo.com/tools/credit-card-foreign-transaction-fee-calculator"
+  }
+]

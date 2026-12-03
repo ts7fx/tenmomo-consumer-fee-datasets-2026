@@ -34,7 +34,8 @@ jobs:
           import { queryFees } from '@tenmomo/consumer-fees-mcp';
           import { createServer } from '@tenmomo/consumer-fees-mcp/server';
           const catalog = JSON.parse(readFileSync('catalog.json', 'utf8'));
-          assert.equal(catalog.datasets.length, 15);
-          assert.equal(queryFees().total, 234);
+          assert.equal(catalog.datasets.length, 26);
+          assert.equal(queryFees().total, 383);
           await createServer().close();
           JS
+          TENMOMO_TEST_CLI="$PWD/node_modules/.bin/tenmomo-fees" node --test "$GITHUB_WORKSPACE/test/stdio.test.js"
