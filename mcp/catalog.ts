@@ -1,19 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { z } from "zod";
+import { parseDataset, recordSchema, type Dataset } from "./dataset.js";
 
 const source = z.object({ label: z.string(), url: z.url() });
-const column = z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.number()),
-  z.array(z.array(z.number().nullable())), z.record(z.string(), z.number())]);
-export const recordSchema = z.object({
-  rank: z.int().positive(), retailer: z.string(), category: z.string().optional(),
-  policy_page: z.string().optional(), policy_url: z.url().optional(),
-  policy_extra_label: z.string().optional(), policy_extra_url: z.url().optional()
-}).catchall(column);
-const studySchema = z.object({
-  title: z.string(), beat: z.string(), description: z.string(), url: z.url(),
-  measured_date: z.iso.date(), total_records: z.int(), publisher: z.object({ name: z.string() }),
-  license: z.string(), license_url: z.url(), attribution_html: z.string(), records: z.array(recordSchema)
-});
 const pageFields = { title: z.string(), description: z.string(), url: z.url() };
 export const calculatorSchema = z.object({
   kind: z.literal("calculator"), ...pageFields, embed_url: z.url(), source_url: z.url()
@@ -42,6 +31,15 @@ export const metadataSchema = z.object({
 export type Hit = z.infer<typeof hitSchema>;
 type Source = z.infer<typeof source>;
 type Metadata = z.infer<typeof metadataSchema>;
+type IndexedRow = { category: string; provider: string; feeText: string; keyword: string; hit: Hit };
+type IndexedStudy = {
+  id: string;
+  json: string;
+  study: Dataset;
+  rows: IndexedRow[];
+  metadata: Metadata;
+  primarySources: Source[];
+};
 
 // Shared return values can be passed to multiple callers without copying the index.
 function freeze<T>(value: T): T {
@@ -59,10 +57,16 @@ export function normalize(value: string) {
 const directory = new URL("../datasets/", import.meta.url);
 const files = readdirSync(directory).filter(name => name.endsWith("-2026.json")).sort();
 
-function indexStudy(file: string) {
+function indexStudy(file: string): IndexedStudy {
   const id = file.slice(0, -5);
   const json = readFileSync(new URL(file, directory), "utf8");
-  const study = studySchema.parse(JSON.parse(json));
+  let input: unknown;
+  try {
+    input = JSON.parse(json);
+  } catch (cause) {
+    throw new Error(`Invalid JSON in ${file}.`, { cause });
+  }
+  const study = parseDataset(input, file);
   const citation = freeze({
     study_url: study.url, press_url: "https://tenmomo.com/press", measured_date: study.measured_date,
     publisher: study.publisher.name, license: study.license, license_url: study.license_url,
@@ -97,7 +101,7 @@ function indexStudy(file: string) {
     downloads: { csv: `https://tenmomo.com/datasets/${id}.csv`, json: `https://tenmomo.com/datasets/${id}.json` },
     resource_uri: `tenmomo://datasets/${id}`, citation
   });
-  return { id, json, rows, metadata, primarySources };
+  return { id, json, study, rows, metadata, primarySources };
 }
 export const studies = files.map(indexStudy);
 export const allRows = studies.flatMap(study => study.rows);

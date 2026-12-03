@@ -32,6 +32,9 @@ export const estimateOutput = z.object({
   scenario: scenarioSchema, line_items: z.array(line), assumptions: z.string(), calculator_url: z.url(), calculator: calculatorSchema, row: hitSchema
 });
 
+export type EstimateTrueTotalInput = z.input<typeof estimateInput>;
+export type EstimateTrueTotalResult = z.output<typeof estimateOutput>;
+
 function amount(row: Hit, field: string) {
   const value = row.record[field];
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
@@ -39,7 +42,7 @@ function amount(row: Hit, field: string) {
   }
   return value;
 }
-export function estimateTrueTotal(args: z.input<typeof estimateInput>) {
+export function estimateTrueTotal(args: EstimateTrueTotalInput): EstimateTrueTotalResult {
   const { rank, base_cents, scenario } = estimateInput.parse(args);
   const dataset = scenarios[scenario.kind];
   const entry = getStudy(dataset).rows.find(r => r.hit.record.rank === rank);

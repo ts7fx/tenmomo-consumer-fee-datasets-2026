@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compareMerchantOrCarrier, estimateTrueTotal, listDatasets, queryFees } from "../dist/index.js";
+import { compareMerchantOrCarrier, estimateTrueTotal, getDataset, listDatasets, queryFees } from "../dist/index.js";
 
 const airlines = "airline-carryon-bag-fees-index-2026";
 const hotels = "hotel-resort-destination-urban-junk-fees-index-2026";
@@ -39,6 +39,14 @@ test("shared index values resist mutation by programmatic callers", () => {
   assert.throws(() => { hit.record.rank = 99; }, TypeError);
   assert.throws(() => { listDatasets().datasets[0].citation.license = ""; }, TypeError);
   assert.equal(queryFees({ limit: 1 }).rows[0].record.rank, 1);
+});
+
+test("reading a bundled study gives the caller an independent copy", () => {
+  const study = getDataset(airlines);
+  study.records[0].retailer = "Edited";
+  assert.notEqual(getDataset(airlines).records[0].retailer, "Edited");
+  assert.notEqual(queryFees({ dataset: airlines, limit: 1 }).rows[0].record.retailer, "Edited");
+  assert.throws(() => getDataset("../package.json"), /Unknown dataset/);
 });
 
 test("hotel integer arithmetic reproduces every one- and four-night published fee", () => {

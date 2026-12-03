@@ -76,18 +76,24 @@ MCP clients can read the catalog at `tenmomo://datasets` and each bundled JSON e
 
 ### Programmatic use
 
-Install the package from the archive produced by `npm pack` in the checkout. The package exports typed ESM functions and a server factory at `@tenmomo/consumer-fees-mcp/server`.
+Run `npm pack` in the checkout after `npm ci`, then run `npm install /path/to/tenmomo-consumer-fees-mcp-2026.12.1.tgz` in your Node.js project. The package exports typed ESM functions and a server factory at `@tenmomo/consumer-fees-mcp/server`.
 
-```js
-import { queryFees } from "@tenmomo/consumer-fees-mcp";
+```ts
+import { getDataset, queryFees, type QueryFeesInput } from "@tenmomo/consumer-fees-mcp";
 
-const { rows } = queryFees({ provider: "Allegiant", category: "airline" });
-for (const { record, sources, citation } of rows) {
-  console.log(record.gate, sources[0].url, citation.measured_date);
+const dataset = "airline-carryon-bag-fees-index-2026";
+const study = getDataset(dataset);
+const filters: QueryFeesInput = { dataset, provider: "Allegiant" };
+for (const { record, sources } of queryFees(filters).rows) {
+  console.log(record.retailer, record.gate, sources[0]?.url, study.measured_date);
 }
 ```
 
-Run `npm test` to check the exports, estimator arithmetic, CLI, tools and resources.
+Use `listDatasets()` to discover study IDs and `getDataset(id)` to read a copy of the full bundled study, including findings and records. `listDatasets`, `queryFees`, `compareMerchantOrCarrier`, and `estimateTrueTotal` share the offline behavior of the CLI and MCP tools and export named `Input` and `Result` types. Study-specific columns vary, so narrow their values before using them in calculations and preserve published nulls.
+
+Use `parseDataset(decodedJson, sourceName)` to validate an export you've loaded separately. It returns a typed `Dataset` for schema version `1.0`. If validation fails, the error includes the optional source name and offending field paths, such as `records[2].policy_url`.
+
+Run `npm test` to check the exports, validation, CLI, tools and resources. Run `bash test/package-smoke.sh` to install a fresh tarball, compile and run the [TypeScript consumer example](examples/consumer.mts), and exercise the packaged SDK, CLI and MCP server.
 
 ## Methodology
 

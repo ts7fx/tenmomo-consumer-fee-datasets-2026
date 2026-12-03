@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { parse } from "csv-parse/sync";
-import { listDatasets, queryFees } from "../dist/index.js";
+import { getDataset, listDatasets, queryFees } from "../dist/index.js";
 
 const directory = new URL("../datasets/", import.meta.url);
 const read = name => readFileSync(new URL(name, directory), "utf8");
@@ -21,6 +21,7 @@ test("catalog inventories every study and both formats in the 2026 release", () 
 for (const s of catalog) {
   test(`${s.id} preserves every CSV cell, JSON type, citation and source label`, () => {
     const study = JSON.parse(read(s.id + ".json"));
+    assert.deepEqual(getDataset(s.id), study);
     const [header, ...csv] = parse(read(s.id + ".csv"));
     const { rows, total } = queryFees({ dataset: s.id, limit: 50 });
     assert.equal(total, study.total_records);
