@@ -1,0 +1,53 @@
+{
+  "name": "@tenmomo/consumer-fees-mcp",
+  "version": "1.0.0",
+  "description": "Offline MCP server and CLI for Tenmomo's cited US consumer fee studies.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ts7fx/tenmomo-consumer-fee-datasets-2026.git"
+  },
+  "homepage": "https://tenmomo.com/press",
+  "mcpName": "io.github.ts7fx/consumer-fees",
+  "bin": {
+    "tenmomo-fees": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "files": [
+    "dist",
+    "datasets/*.json",
+    "CITATION.cff",
+    "server.json",
+    "docs/registry-submissions.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "csv-parse": "^7.0.3",
+    "typescript": "5.9.3"
+  }
+}

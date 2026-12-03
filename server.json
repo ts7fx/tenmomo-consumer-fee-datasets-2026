@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ts7fx/consumer-fees",
+  "description": "Query cited US consumer fees, compare providers and estimate selected costs offline.",
+  "repository": {
+    "url": "https://github.com/ts7fx/tenmomo-consumer-fee-datasets-2026",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@tenmomo/consumer-fees-mcp",
+      "version": "1.0.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
