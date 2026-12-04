@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { verifyPackageMetadata } from "./metadata.js";
+import { datasetBindingPath, resolveDatasetTag, verifyPackageMetadata } from "./metadata.js";
 import { governedDirectory, sha256, verifyReceipts } from "./receipts.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -27,13 +27,13 @@ function inventory(dir, prefix = "") {
   }).sort();
 }
 
-function verifyTree(dir, expected, label, version) {
+function verifyTree(dir, expected, label, version, datasetTag) {
   assert.deepEqual(inventory(dir), Object.keys(expected).sort(), `${label} file inventory`);
   const read = reader(dir);
   for (const [path, hash] of Object.entries(expected)) {
     assert.equal(sha256(read(path)), hash, `${label} SHA-256 mismatch for ${path}`);
   }
-  verifyPackageMetadata(read, version);
+  verifyPackageMetadata(read, version, datasetTag);
   console.log(`Verified ${Object.keys(expected).length} files in ${label}`);
 }
 
@@ -52,18 +52,20 @@ try {
   run(reference, process.execPath, join(root, "node_modules/typescript/bin/tsc"));
   const read = reader(reference);
   const pkg = JSON.parse(read("package.json"));
-  const tag = `v${pkg.version}`;
-  const receipt = verifyReceipts(tag, paths, read, git);
-  verifyPackageMetadata(read, pkg.version);
+  const datasetTag = resolveDatasetTag(read, pkg.version);
+  const receipt = verifyReceipts(datasetTag, paths, read, git, { requirePublished: datasetTag !== `v${pkg.version}` });
+  verifyPackageMetadata(read, pkg.version, datasetTag);
   const lock = JSON.parse(read("package-lock.json"));
   assert.equal(lock.version, pkg.version, "package-lock.json version");
   assert.equal(lock.packages[""].version, pkg.version, 'package-lock.json packages[""] version');
-  assert.equal(JSON.parse(read(".zenodo.json")).version, tag, "Zenodo version");
+  assert.equal(JSON.parse(read(".zenodo.json")).version, datasetTag, "Zenodo version");
+  console.log(`Verified npm/MCP ${pkg.version} against dataset receipt ${datasetTag}`);
 
   // Use npm's own files/ignore/default rules. Every emitted file, including optional
   // receipted CSVs, must match the reference. Governed directories admit only receipt entries.
   const [plan] = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--ignore-scripts", "--json"], { cwd: reference }));
   const expected = Object.fromEntries(plan.files.map(({ path }) => {
+    assert.notEqual(path, datasetBindingPath, "Dataset binding must stay in the release sources");
     if (governedDirectory(path)) assert.ok(Object.hasOwn(receipt.sha256, path), `Unreceipted package file ${path}`);
     return [path, receipt.sha256[path] ?? sha256(read(path))];
   }));
@@ -80,13 +82,13 @@ try {
   const members = execFileSync("tar", ["-tzf", tarball], { encoding: "utf8" }).trimEnd().split("\n").sort();
   assert.deepEqual(members, Object.keys(expected).map(path => "package/" + path).sort(), "Tarball member inventory");
   run(scratch, "tar", "-xzf", tarball);
-  verifyTree(join(scratch, "package"), expected, "tarball", pkg.version);
+  verifyTree(join(scratch, "package"), expected, "tarball", pkg.version, datasetTag);
 
   const consumer = join(scratch, "consumer");
   mkdirSync(consumer);
   run(consumer, "npm", "init", "--yes");
   run(consumer, "npm", "install", "--no-audit", "--no-fund", tarball);
-  verifyTree(join(consumer, "node_modules", pkg.name), expected, "installed package", pkg.version);
+  verifyTree(join(consumer, "node_modules", pkg.name), expected, "installed package", pkg.version, datasetTag);
 
   assert.deepEqual(sourcePaths(), paths, "Checkout file inventory after packaging");
   for (const path of paths) {

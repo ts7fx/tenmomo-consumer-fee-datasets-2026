@@ -76,7 +76,7 @@ MCP clients can read the catalog at `tenmomo://datasets` and each bundled JSON e
 
 ### Programmatic use
 
-Run `npm pack` in the checkout after `npm ci`, then run `npm install /path/to/tenmomo-consumer-fees-mcp-2026.12.1.tgz` in your Node.js project. The package exports typed ESM functions and a server factory at `@tenmomo/consumer-fees-mcp/server`.
+Run `npm pack` in the checkout after `npm ci`, then run `npm install /path/to/tenmomo-consumer-fees-mcp-2026.12.2.tgz` in your Node.js project. The package exports typed ESM functions and a server factory at `@tenmomo/consumer-fees-mcp/server`.
 
 ```ts
 import { getDataset, queryFees, type QueryFeesInput } from "@tenmomo/consumer-fees-mcp";
