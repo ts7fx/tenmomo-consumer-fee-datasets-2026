@@ -29,6 +29,13 @@ function checkFiles(tag, receipt, paths, read, label) {
 export function verifyReceipts(tag, sourcePaths, read, git) {
   assert.match(tag, tagPattern);
   const publications = JSON.parse(read("release/publications.json"));
+  // Independently verified against the deposited ZIP and Zenodo record 24794910.
+  // Retain this publication even when checking an untagged successor.
+  assert.deepEqual(publications["v2026.12.1"], {
+    commit: "f4bebfe092dd759940888041c971464962ee6ad6",
+    version_doi: "10.5281/zenodo.24794910",
+    source_archive_sha256: "cd47284f36b4398bbae873a956b72595858c21a8e8debd6d8556bb5c73fd1eb3"
+  }, "v2026.12.1: retain the verified offline publication identity");
   const receipts = sourcePaths.filter(path => /^release\/v.*\.json$/.test(path))
     .map(path => path.slice("release/".length, -5));
   for (const required of [tag, ...Object.keys(publications)]) {

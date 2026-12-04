@@ -67,7 +67,7 @@ try {
     if (governedDirectory(path)) assert.ok(Object.hasOwn(receipt.sha256, path), `Unreceipted package file ${path}`);
     return [path, receipt.sha256[path] ?? sha256(read(path))];
   }));
-  const required = ["CITATION.cff", "LICENSE", "catalog/pages.json", "server.json", "package.json",
+  const required = ["CITATION.cff", "LICENSE", "catalog/pages.json", "docs/registry-submissions.md", "server.json", "package.json",
     ...Object.keys(receipt.sha256).filter(path => path.startsWith("datasets/") && path.endsWith(".json")),
     ...inventory(reference, "dist")];
   for (const path of required) assert.ok(Object.hasOwn(expected, path), `Missing public package file ${path}`);

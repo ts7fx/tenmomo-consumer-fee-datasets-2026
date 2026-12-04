@@ -20,3 +20,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run release:check
+      - name: Exercise release regressions in disposable local clones
+        run: node --test release/regressions.js
