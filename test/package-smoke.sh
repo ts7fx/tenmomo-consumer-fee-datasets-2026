@@ -12,6 +12,14 @@ cd "$scratch/consumer"
 npm init --yes > /dev/null
 npm install "$scratch"/tenmomo-consumer-fees-mcp-*.tgz
 
+installed="node_modules/@tenmomo/consumer-fees-mcp"
+for source in "$workspace"/datasets/*.json; do
+  cmp "$source" "$installed/datasets/${source##*/}"
+done
+for path in CITATION.cff catalog/pages.json; do
+  cmp "$workspace/$path" "$installed/$path"
+done
+
 cp "$workspace/examples/consumer.mts" .
 node "$workspace/node_modules/typescript/bin/tsc" --strict --noUncheckedIndexedAccess \
   --module NodeNext --target ES2022 --typeRoots "$workspace/node_modules/@types" --types node consumer.mts

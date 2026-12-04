@@ -93,7 +93,9 @@ Use `listDatasets()` to discover study IDs and `getDataset(id)` to read a copy o
 
 Use `parseDataset(decodedJson, sourceName)` to validate an export you've loaded separately. It returns a typed `Dataset` for schema version `1.0`. If validation fails, the error includes the optional source name and offending field paths, such as `records[2].policy_url`.
 
-Run `npm test` to check the exports, validation, CLI, tools and resources. Run `bash test/package-smoke.sh` to install a fresh tarball, compile and run the [TypeScript consumer example](examples/consumer.mts), and exercise the packaged SDK, CLI and MCP server.
+Run `git fetch origin --tags` and `npm ci`, then run `npm run release:check` from the Git checkout. CI runs this command on Node 20 and 24. It verifies the reviewed release files, checks every CSV row against its typed JSON record and citation metadata, and installs a fresh tarball to exercise the [TypeScript consumer example](examples/consumer.mts), CLI and MCP stdio server.
+
+The receipt in [release/v2026.12.1.json](release/v2026.12.1.json) records the published tag commit, Zenodo version DOI, archive SHA-256 and per-file SHA-256 values. The gate checks the local files against both the receipt and the Git tag. The live download wording differences documented below are expected for this snapshot. For a future candidate, update the release metadata and add a receipt named for the new package version with the reviewed study count, row count and SHA-256 for each export and the same citation files. Once the candidate is tagged, the gate also compares its files to that tag. Record the publication identity in the new receipt after verifying the published archive.
 
 ## Methodology
 
