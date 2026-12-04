@@ -2,15 +2,10 @@
 set -euo pipefail
 
 workspace=$(cd "$(dirname "$0")/.." && pwd)
-scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
-
-cd "$workspace"
-npm pack --pack-destination "$scratch"
-mkdir "$scratch/consumer"
-cd "$scratch/consumer"
-npm init --yes > /dev/null
-npm install "$scratch"/tenmomo-consumer-fees-mcp-*.tgz
+if [[ $# -eq 0 ]]; then
+  exec node "$workspace/release/check.js"
+fi
+cd "$1"
 
 cp "$workspace/examples/consumer.mts" .
 node "$workspace/node_modules/typescript/bin/tsc" --strict --noUncheckedIndexedAccess \

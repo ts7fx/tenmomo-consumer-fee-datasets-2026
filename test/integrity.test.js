@@ -2,17 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { parse } from "csv-parse/sync";
+import { load } from "js-yaml";
 import { getDataset, listDatasets, queryFees } from "../dist/index.js";
 
 const directory = new URL("../datasets/", import.meta.url);
 const read = name => readFileSync(new URL(name, directory), "utf8");
 const { datasets: catalog, pages } = listDatasets({ include_sources: true });
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-
+const root = new URL("../", import.meta.url);
+const readRoot = path => readFileSync(new URL(path, root));
+const readJSON = path => JSON.parse(readRoot(path));
+const tag = `v${readJSON("package.json").version}`;
+assert.match(tag, /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
+const receipt = readJSON(`release/${tag}.json`);
 test("catalog inventories every study and both formats in the 2026 release", () => {
   const ids = catalog.map(s => s.id);
-  assert.equal(ids.length, 26);
-  assert.equal(catalog.reduce((n, s) => n + s.row_count, 0), 383);
+  assert.equal(ids.length, receipt.study_count);
+  assert.equal(catalog.reduce((n, s) => n + s.row_count, 0), receipt.row_count);
   for (const ext of [".json", ".csv"]) {
     assert.deepEqual(ids.map(id => id + ext), readdirSync(directory).filter(n => n.endsWith(ext)).sort());
   }
@@ -34,6 +40,7 @@ for (const s of catalog) {
     assert.equal(header.length, s.columns.length);
     assert.equal(new Set(rows.map(r => r.record.rank)).size, total);
     assert.deepEqual(rows.map(r => r.record), study.records);
+    assert.equal(`${study.study_slug}-2026`, s.id);
     assert.equal(study.url, "https://tenmomo.com/research/" + s.id);
     assert.ok(readme.includes(`(${study.url})`));
     assert.deepEqual(s.citation, {
@@ -68,23 +75,24 @@ for (const s of catalog) {
 }
 
 test("registry manifest identifies the same npm release and stdio entry", () => {
-  const json = f => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
-  const pkg = json("../package.json");
-  const manifest = json("../server.json");
+  const pkg = readJSON("package.json");
+  const manifest = readJSON("server.json");
   assert.equal(pkg.mcpName, manifest.name);
   assert.equal(pkg.version, manifest.version);
+  const lock = readJSON("package-lock.json");
+  assert.equal(lock.version, pkg.version, "package-lock.json version");
+  assert.equal(lock.packages?.[""]?.version, pkg.version, "package-lock.json packages[\"\"] version");
   assert.deepEqual(manifest.packages, [{ registryType: "npm", identifier: pkg.name,
     version: pkg.version, transport: { type: "stdio" } }]);
 });
 
 test("archive manifests cover the release files and distinguish the concept DOI", () => {
-  const readRoot = name => readFileSync(new URL("../" + name, import.meta.url), "utf8");
-  const zenodo = JSON.parse(readRoot(".zenodo.json"));
-  const { resources } = JSON.parse(readRoot("kaggle/dataset-metadata.json"));
+  const zenodo = readJSON(".zenodo.json");
+  const { resources } = readJSON("kaggle/dataset-metadata.json");
   assert.deepEqual(resources.map(r => r.path).sort(), readdirSync(directory).sort());
-  const { version } = JSON.parse(readRoot("package.json"));
-  assert.equal(zenodo.version, "v" + version);
-  assert.ok(readRoot("CITATION.cff").includes(`version: "v${version}"`));
+  assert.equal(zenodo.version, tag);
+  const cff = load(readRoot("CITATION.cff").toString("utf8"));
+  assert.equal(cff?.version, tag, "CITATION.cff root version");
   const doi = "10.5281/zenodo.24749358";
   assert.ok(zenodo.description.includes("https://doi.org/" + doi));
   assert.ok(readRoot("CITATION.cff").includes(doi));

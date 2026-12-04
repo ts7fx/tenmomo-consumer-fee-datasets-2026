@@ -1,1 +1,7 @@
 datasets/** -text
+/.zenodo.json text eol=lf
+/CITATION.cff text eol=lf
+/LICENSE text eol=lf
+/catalog/pages.json text eol=lf
+/kaggle/dataset-metadata.json text eol=lf
+/test/package-smoke.sh text eol=lf
