@@ -72,6 +72,16 @@ function bindDataset(f, datasetTag = published) {
   return packageVersion;
 }
 
+function alternateSnapshot(f) {
+  const datasetTag = successor(f);
+  const path = "catalog/pages.json";
+  const receipt = f.json(`release/${datasetTag}.json`);
+  f.write(path, f.read(path) + "\n");
+  receipt.sha256[path] = sha256(f.read(path));
+  f.save(`release/${datasetTag}.json`, receipt);
+  return datasetTag;
+}
+
 function removePin(f) {
   const pins = f.json(pinsPath);
   delete pins[published];
@@ -191,6 +201,82 @@ test("a binding cannot use an untagged successor's receipt", t => {
   const datasetTag = successor(f);
   bindDataset(f, datasetTag);
   f.gate(`${datasetTag}: dataset binding requires a published receipt`);
+});
+
+for (const [label, value] of [
+  ["null", null], ["false", false], ["a number", 0], ["a string", "published"],
+  ["an array", []], ["an incomplete object", {}],
+  ["an invalid commit", { commit: "HEAD", version_doi: "10.5281/zenodo.99999999", source_archive_sha256: "9".repeat(64) }]
+]) {
+  test(`a binding rejects ${label} as the alternate dataset's publication identity`, t => {
+    const f = fixture(t);
+    const datasetTag = alternateSnapshot(f);
+    bindDataset(f, datasetTag);
+    f.save(pinsPath, { ...f.json(pinsPath), [datasetTag]: value });
+    f.gate(`${datasetTag}: invalid publication identity in offline record`);
+  });
+}
+
+test("a binding requires the receipt's publication facts to match the offline record", t => {
+  const f = fixture(t);
+  bindDataset(f);
+  const receipt = f.json(receiptPath);
+  delete receipt.published;
+  f.save(receiptPath, receipt);
+  f.gate(`${published}: published identity differs from offline record`);
+  receipt.published = { ...f.json(pinsPath)[published], version_doi: "10.5281/zenodo.99999999" };
+  f.save(receiptPath, receipt);
+  f.gate(`${published}: published identity differs from offline record`);
+});
+
+test("a binding rejects a tag pointing to a different commit", t => {
+  const f = fixture(t);
+  const datasetTag = alternateSnapshot(f);
+  bindDataset(f, datasetTag);
+  const receipt = f.json(`release/${datasetTag}.json`);
+  receipt.published = { commit: "9".repeat(40), version_doi: "10.5281/zenodo.99999999", source_archive_sha256: "9".repeat(64) };
+  f.save(`release/${datasetTag}.json`, receipt);
+  f.save(pinsPath, { ...f.json(pinsPath), [datasetTag]: receipt.published });
+  f.gate(`Fetch the original ${datasetTag} tag from origin`);
+  f.run("git", "tag", datasetTag, "HEAD");
+  f.gate(`${datasetTag}: published tag commit`);
+});
+
+test("an alternate receipt with a null publication cannot override the same-version receipt", t => {
+  const f = fixture(t);
+  const datasetTag = alternateSnapshot(f);
+  const packageVersion = published.slice(1);
+  changeVersion(f, datasetTag.slice(1), packageVersion);
+  f.save(pinsPath, { ...f.json(pinsPath), [datasetTag]: null });
+  f.save(datasetBindingPath, { packageVersion, datasetTag });
+  f.gate(`${published}: dataset binding conflicts with the same-version receipt`);
+});
+
+test("even a valid alternate publication cannot override the same-version receipt", t => {
+  const f = fixture(t);
+  const datasetTag = alternateSnapshot(f);
+  const packageVersion = bindDataset(f, datasetTag);
+  const path = `release/${datasetTag}.json`;
+  const receipt = f.json(path);
+  // Use a real Git tag and matching snapshot entirely inside the disposable clone.
+  f.run("git", "add", "--", "CITATION.cff", ".zenodo.json", "catalog/pages.json");
+  const tree = f.run("git", "write-tree").trim();
+  const commit = f.run("git", "-c", "user.name=Release Fixture", "-c", "user.email=release-fixture@example.invalid",
+    "commit-tree", tree, "-p", "HEAD", "-m", "Alternate dataset snapshot for release fixture").trim();
+  f.run("git", "tag", datasetTag, commit);
+  receipt.published = { commit, version_doi: "10.5281/zenodo.99999999", source_archive_sha256: "9".repeat(64) };
+  f.save(path, receipt);
+  f.save(pinsPath, { ...f.json(pinsPath), [datasetTag]: receipt.published });
+  f.gate();
+
+  changeVersion(f, packageVersion, published.slice(1));
+  f.save(datasetBindingPath, { packageVersion: published.slice(1), datasetTag });
+  f.gate(`${published}: dataset binding conflicts with the same-version receipt`);
+
+  f.remove(datasetBindingPath);
+  f.gate(`${published}: snapshot SHA-256 mismatch`);
+  f.run("git", "restore", "--source", published, "--", ...Object.keys(f.json(receiptPath).sha256));
+  f.gate();
 });
 
 test("a binding cannot ship in the package", t => {

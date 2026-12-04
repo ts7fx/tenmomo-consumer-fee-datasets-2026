@@ -21,7 +21,13 @@ export function resolveDatasetTag(read, packageVersion) {
   assert.equal(binding.packageVersion, packageVersion, "Dataset binding npm package version");
   assert.equal(typeof binding.datasetTag, "string", "Dataset binding receipt tag");
   assert.notEqual(binding.datasetTag, packageTag, "Dataset binding must name a separate published receipt");
-  return binding.datasetTag;
+  try {
+    read(`release/${packageTag}.json`);
+  } catch (error) {
+    if (error.code === "ENOENT") return binding.datasetTag;
+    throw error;
+  }
+  assert.fail(`${packageTag}: dataset binding conflicts with the same-version receipt`);
 }
 
 export function verifyPackageMetadata(read, version, datasetTag) {
