@@ -4,3 +4,4 @@ datasets/** -text
 /LICENSE text eol=lf
 /catalog/pages.json text eol=lf
 /kaggle/dataset-metadata.json text eol=lf
+/test/package-smoke.sh text eol=lf

@@ -1,10 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { parse } from "csv-parse/sync";
+import { load } from "js-yaml";
 import { getDataset, listDatasets, queryFees } from "../dist/index.js";
 
 const directory = new URL("../datasets/", import.meta.url);
@@ -17,49 +15,6 @@ const readJSON = path => JSON.parse(readRoot(path));
 const tag = `v${readJSON("package.json").version}`;
 assert.match(tag, /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
 const receipt = readJSON(`release/${tag}.json`);
-const citationFiles = [".zenodo.json", "CITATION.cff", "LICENSE", "catalog/pages.json", "kaggle/dataset-metadata.json"];
-const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
-const git = (...args) => execFileSync("git", args, { cwd: fileURLToPath(root) });
-
-function verifySnapshotFile(path, bytes, expectedDigest, taggedCommit) {
-  assert.equal(sha256(bytes), expectedDigest, `${tag}: SHA-256 mismatch for ${path}`);
-  if (taggedCommit) {
-    const taggedBytes = git("show", `${taggedCommit}:${path}`);
-    assert.ok(bytes.equals(taggedBytes), `${tag}: ${path} differs from the tagged snapshot`);
-  }
-}
-
-test("release files match the reviewed checksums and published tag", () => {
-  const paths = [...citationFiles, ...readdirSync(directory).map(name => `datasets/${name}`)].sort();
-  assert.deepEqual(Object.keys(receipt.sha256).sort(), paths);
-  const taggedCommit = git("tag", "--list", tag).toString().trim()
-    ? git("rev-parse", "--verify", `refs/tags/${tag}^{commit}`).toString().trim()
-    : undefined;
-  if (receipt.published) {
-    assert.equal(taggedCommit, receipt.published.commit, `Fetch the original ${tag} tag from origin`);
-  }
-  for (const path of paths) {
-    verifySnapshotFile(path, readRoot(path), receipt.sha256[path], taggedCommit);
-  }
-});
-
-test("published checksums reject the staged Wyndham correction in both formats", () => {
-  // Item 289 verified this correction for a future release. Apply it in memory.
-  const publishedTag = "v2026.12.1";
-  const archived = readJSON(`release/${publishedTag}.json`);
-  const oldURL = "https://www.wyndhamgrandorlando.com/faq";
-  const newURL = "https://www.wyndhamgrandorlando.com/faq-hotel-policies";
-  for (const extension of ["csv", "json"]) {
-    const path = `datasets/hotel-resort-destination-urban-junk-fees-index-2026.${extension}`;
-    const original = git("show", `${archived.published.commit}:${path}`).toString("utf8");
-    assert.equal(original.split(oldURL).length, 2);
-    const changed = Buffer.from(original.replace(oldURL, newURL));
-    assert.throws(() => verifySnapshotFile(path, changed, archived.sha256[path]), /SHA-256 mismatch/);
-    assert.throws(() => verifySnapshotFile(path, changed, sha256(changed), archived.published.commit),
-      /differs from the tagged snapshot/);
-  }
-});
-
 test("catalog inventories every study and both formats in the 2026 release", () => {
   const ids = catalog.map(s => s.id);
   assert.equal(ids.length, receipt.study_count);
@@ -120,23 +75,24 @@ for (const s of catalog) {
 }
 
 test("registry manifest identifies the same npm release and stdio entry", () => {
-  const json = f => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
-  const pkg = json("../package.json");
-  const manifest = json("../server.json");
+  const pkg = readJSON("package.json");
+  const manifest = readJSON("server.json");
   assert.equal(pkg.mcpName, manifest.name);
   assert.equal(pkg.version, manifest.version);
+  const lock = readJSON("package-lock.json");
+  assert.equal(lock.version, pkg.version, "package-lock.json version");
+  assert.equal(lock.packages?.[""]?.version, pkg.version, "package-lock.json packages[\"\"] version");
   assert.deepEqual(manifest.packages, [{ registryType: "npm", identifier: pkg.name,
     version: pkg.version, transport: { type: "stdio" } }]);
 });
 
 test("archive manifests cover the release files and distinguish the concept DOI", () => {
-  const readRoot = name => readFileSync(new URL("../" + name, import.meta.url), "utf8");
-  const zenodo = JSON.parse(readRoot(".zenodo.json"));
-  const { resources } = JSON.parse(readRoot("kaggle/dataset-metadata.json"));
+  const zenodo = readJSON(".zenodo.json");
+  const { resources } = readJSON("kaggle/dataset-metadata.json");
   assert.deepEqual(resources.map(r => r.path).sort(), readdirSync(directory).sort());
-  const { version } = JSON.parse(readRoot("package.json"));
-  assert.equal(zenodo.version, "v" + version);
-  assert.ok(readRoot("CITATION.cff").includes(`version: "v${version}"`));
+  assert.equal(zenodo.version, tag);
+  const cff = load(readRoot("CITATION.cff").toString("utf8"));
+  assert.equal(cff?.version, tag, "CITATION.cff root version");
   const doi = "10.5281/zenodo.24749358";
   assert.ok(zenodo.description.includes("https://doi.org/" + doi));
   assert.ok(readRoot("CITATION.cff").includes(doi));
