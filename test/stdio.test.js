@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, before, describe, it, test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const cli = process.env.TENMOMO_TEST_CLI ?? fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+const cliURL = pathToFileURL(realpathSync(cli));
 const airlines = "airline-carryon-bag-fees-index-2026";
 const hotel = "hotel-resort-destination-urban-junk-fees-index-2026";
 const client = new Client({ name: "integration-test", version: "1" });
@@ -46,7 +47,7 @@ describe("MCP client using JSON-RPC over child process stdio", () => {
   it("queries and compares published records in every study", async () => {
     const { datasets } = await call("list_datasets", {});
     for (const { id, row_count } of datasets) {
-      const { records, url } = JSON.parse(readFileSync(new URL(`../datasets/${id}.json`, import.meta.url), "utf8"));
+      const { records, url } = JSON.parse(readFileSync(new URL(`../datasets/${id}.json`, cliURL), "utf8"));
       const providers = [...new Set(records.map(row => row.retailer))].slice(0, 2);
       const { rows, total } = await call("query_fees", { dataset: id, limit: 2 });
       assert.equal(total, row_count);
@@ -105,7 +106,7 @@ describe("MCP client using JSON-RPC over child process stdio", () => {
       assert.equal(content.uri, resource.uri);
       assert.equal(content.mimeType, "application/json");
       if (resource.uri === "tenmomo://datasets") assert.equal(JSON.parse(content.text).datasets.length, 26);
-      else assert.equal(content.text, readFileSync(new URL(`../datasets/${resource.name}.json`, import.meta.url), "utf8"));
+      else assert.equal(content.text, readFileSync(new URL(`../datasets/${resource.name}.json`, cliURL), "utf8"));
     }
     await assert.rejects(client.readResource({ uri: "tenmomo://datasets/unknown" }), /not found/i);
   });
