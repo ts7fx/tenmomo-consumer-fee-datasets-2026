@@ -1,6 +1,6 @@
 {
   "name": "@tenmomo/consumer-fees-mcp",
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "description": "Offline MCP server and CLI for Tenmomo's US consumer fee collection (Concept DOI 10.5281/zenodo.24749358).",
   "type": "module",
   "engines": {

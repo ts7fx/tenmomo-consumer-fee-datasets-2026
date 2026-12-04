@@ -6,12 +6,12 @@
     "url": "https://github.com/ts7fx/tenmomo-consumer-fee-datasets-2026",
     "source": "github"
   },
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@tenmomo/consumer-fees-mcp",
-      "version": "2026.12.1",
+      "version": "2026.12.2",
       "transport": {
         "type": "stdio"
       }

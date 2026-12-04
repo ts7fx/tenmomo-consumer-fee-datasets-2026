@@ -8,7 +8,7 @@ Run these commands from the repository root with Node.js 20 or later.
 npm ci
 npm test
 npm pack
-npm install --global ./tenmomo-consumer-fees-mcp-2026.12.1.tgz
+npm install --global ./tenmomo-consumer-fees-mcp-2026.12.2.tgz
 tenmomo-fees query_fees '{"provider":"Allegiant","category":"airline"}'
 ```
 
@@ -55,14 +55,14 @@ From the built checkout:
 npx --yes --offline --package=. tenmomo-fees list_datasets
 ```
 
-After a maintainer publishes version 2026.12.1 to npm, this pinned configuration can fetch the package on first use.
+After a maintainer publishes version 2026.12.2 to npm, this pinned configuration can fetch the package on first use.
 
 ```json
 {
   "mcpServers": {
     "tenmomo-fees": {
       "command": "npx",
-      "args": ["--yes", "@tenmomo/consumer-fees-mcp@2026.12.1", "stdio"]
+      "args": ["--yes", "@tenmomo/consumer-fees-mcp@2026.12.2", "stdio"]
     }
   }
 }
@@ -70,13 +70,13 @@ After a maintainer publishes version 2026.12.1 to npm, this pinned configuration
 
 ## Official MCP Registry
 
-[server.json](../server.json) is the submission manifest. It declares npm package `@tenmomo/consumer-fees-mcp`, stdio transport and GitHub namespace `io.github.ts7fx/consumer-fees`. The package’s `mcpName` and version must match the manifest. The maintainer who controls the npm scope and GitHub namespace can publish the package, verify the version is available on npm, then submit the manifest from the repository root. [Registry publishing guide](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/quickstart.mdx)
+[server.json](../server.json) is the submission manifest. It declares npm package `@tenmomo/consumer-fees-mcp`, stdio transport and GitHub namespace `io.github.ts7fx/consumer-fees`. The package’s `mcpName` and version must match the manifest. Version 2026.12.2 is the typed SDK and MCP package release. Cite the v2026.12.1 dataset release when using the bundled data. The maintainer who controls the npm scope and GitHub namespace can publish the reviewed tarball, verify its npm integrity, then submit the matching manifest. [Registry publishing guide](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/quickstart.mdx)
 
 ```sh
 mcp-publisher validate server.json
 # Maintainer release and submission
-npm publish --access public
-npm view @tenmomo/consumer-fees-mcp@2026.12.1 version
+npm publish ./tenmomo-consumer-fees-mcp-2026.12.2.tgz --access public --registry=https://registry.npmjs.org/
+npm view @tenmomo/consumer-fees-mcp@2026.12.2 version mcpName dist.integrity --registry=https://registry.npmjs.org/
 mcp-publisher login github
 mcp-publisher publish
 ```
