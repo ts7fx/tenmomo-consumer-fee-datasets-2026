@@ -1,10 +1,11 @@
 // Run separately from Git-less source tests: these fixtures exercise the full release command.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { datasetBindingPath, resolveDatasetTag } from "./metadata.js";
 import { sha256 } from "./receipts.js";
 
 const repository = new URL("../", import.meta.url).href;
@@ -26,6 +27,7 @@ function fixture(t, cloneOptions = []) {
   const write = (path, text) => writeFileSync(join(directory, path), text);
   const json = path => JSON.parse(read(path));
   const save = (path, value) => write(path, JSON.stringify(value, null, 2) + "\n");
+  const exists = path => existsSync(join(directory, path));
   const remove = path => rmSync(join(directory, path), { recursive: true });
   function gate(expectedError) {
     const result = spawnSync("npm", ["run", "release:check"], { cwd: directory, env, encoding: "utf8" });
@@ -34,11 +36,11 @@ function fixture(t, cloneOptions = []) {
     assert.equal(result.status, expectedError ? 1 : 0, output);
     assert.ok(output.includes(expectedError ?? "Verified hotel query parity"), output);
   }
-  return { run, read, write, json, save, remove, gate };
+  return { run, read, write, json, save, exists, remove, gate };
 }
 
-function changeVersion(f, from, to) {
-  for (const path of ["package.json", "package-lock.json", "server.json", "CITATION.cff", ".zenodo.json"]) {
+function changeVersion(f, from, to, paths = ["package.json", "package-lock.json", "server.json"]) {
+  for (const path of paths) {
     const text = f.read(path);
     assert.ok(text.includes(from), path);
     f.write(path, text.replaceAll(from, to));
@@ -47,15 +49,27 @@ function changeVersion(f, from, to) {
 
 function successor(f) {
   const { version } = f.json("package.json");
-  const receipt = f.json(`release/v${version}.json`);
+  const datasetTag = resolveDatasetTag(f.read, version);
+  const receipt = f.json(`release/${datasetTag}.json`);
   // A checkout under review may already be the untagged candidate for this test.
-  if (!receipt.published && !f.run("git", "tag", "--list", `v${version}`).trim()) return;
+  if (!receipt.published && !f.run("git", "tag", "--list", datasetTag).trim()) return `v${version}`;
   const [major, minor, patch] = version.split(/[.-]/);
   const next = `${major}.${minor}.${Number(patch) + 1}-fixture.0`;
   changeVersion(f, version, next);
+  if (f.exists(datasetBindingPath)) f.remove(datasetBindingPath);
+  changeVersion(f, datasetTag, `v${next}`, ["CITATION.cff", ".zenodo.json"]);
   delete receipt.published;
   for (const path of ["CITATION.cff", ".zenodo.json"]) receipt.sha256[path] = sha256(f.read(path));
   f.save(`release/v${next}.json`, receipt);
+  return `v${next}`;
+}
+
+function bindDataset(f, datasetTag = published) {
+  const { version } = f.json("package.json");
+  const packageVersion = "2026.12.99-fixture.0";
+  changeVersion(f, version, packageVersion);
+  f.save(datasetBindingPath, { packageVersion, datasetTag });
+  return packageVersion;
 }
 
 function removePin(f) {
@@ -82,6 +96,7 @@ test("refreshed data hashes and a missing tag cannot downgrade the published ver
   const f = fixture(t);
   const receipt = f.json(receiptPath);
   changeVersion(f, f.json("package.json").version, published.slice(1));
+  if (f.exists(datasetBindingPath)) f.remove(datasetBindingPath);
   f.run("git", "restore", "--source", published, "--", ...Object.keys(receipt.sha256));
   f.run("git", "tag", "-d", published);
   removePin(f);
@@ -129,6 +144,119 @@ test("fetching the genuine tag restores the gate in a shallow clone", t => {
   f.gate(`Fetch the original ${published} tag from origin`);
   f.run("git", "fetch", "--quiet", "origin", "--tags");
   f.gate();
+});
+
+test("a package-only release uses the published receipt and its original metadata", t => {
+  const f = fixture(t);
+  bindDataset(f);
+  f.gate();
+});
+
+test("a package-only version without the binding still needs its own receipt", t => {
+  const f = fixture(t);
+  const version = bindDataset(f);
+  f.remove(datasetBindingPath);
+  f.gate(`Missing receipt for v${version}`);
+});
+
+test("the binding fails if the published receipt is missing", t => {
+  const f = fixture(t);
+  bindDataset(f);
+  f.remove(receiptPath);
+  f.gate(`Missing receipt for ${published}`);
+});
+
+test("the binding must name the dataset release instead of the package version", t => {
+  const f = fixture(t);
+  const packageVersion = bindDataset(f);
+  f.save(datasetBindingPath, { packageVersion, datasetTag: `v${packageVersion}` });
+  f.gate("Dataset binding must name a separate published receipt");
+});
+
+test("a legacy tag format cannot be used as a receipt reference", t => {
+  const f = fixture(t);
+  bindDataset(f, "v2026.12");
+  f.gate("v2026.12: invalid dataset receipt tag");
+});
+
+test("a well-formed reference still needs a known dataset receipt", t => {
+  const f = fixture(t);
+  const unknown = "v2026.12.97-fixture.0";
+  bindDataset(f, unknown);
+  f.gate(`Missing receipt for ${unknown}`);
+});
+
+test("a binding cannot use an untagged successor's receipt", t => {
+  const f = fixture(t);
+  const datasetTag = successor(f);
+  bindDataset(f, datasetTag);
+  f.gate(`${datasetTag}: dataset binding requires a published receipt`);
+});
+
+test("a binding cannot ship in the package", t => {
+  const f = fixture(t);
+  bindDataset(f);
+  const pkg = f.json("package.json");
+  pkg.files.push(datasetBindingPath);
+  f.save("package.json", pkg);
+  f.gate("Dataset binding must stay in the release sources");
+});
+
+test("changing the bound npm and manifest versions together fails", t => {
+  const f = fixture(t);
+  const version = bindDataset(f);
+  changeVersion(f, version, "2026.12.98-fixture.0");
+  f.gate("Dataset binding npm package version");
+});
+
+const oldVersion = published.slice(1);
+for (const [path, change, error] of [
+  ["server.json", server => { server.version = oldVersion; }, "MCP manifest version"],
+  ["server.json", server => { server.packages[0].version = oldVersion; }, "MCP npm package reference"],
+  ["package-lock.json", lock => { lock.packages[""].version = oldVersion; }, 'package-lock.json packages[""] version'],
+  ["package.json", pkg => { pkg.license = "ISC"; }, "npm license must agree with CITATION.cff"]
+]) {
+  test(`reject ${error} drift for a bound package`, t => {
+    const f = fixture(t);
+    bindDataset(f);
+    const value = f.json(path);
+    change(value);
+    f.save(path, value);
+    f.gate(error);
+  });
+}
+
+test("reject a bound package whose MCP stdio reports a different version", t => {
+  const f = fixture(t);
+  bindDataset(f);
+  const path = "mcp/server.ts";
+  const source = f.read(path);
+  const server = "new McpServer({ name, version },";
+  assert.ok(source.includes(server));
+  f.write(path, source.replace(server, 'new McpServer({ name, version: "0.0.0" },'));
+  f.gate("MCP stdio package identity");
+});
+
+for (const path of ["datasets/hotel-resort-destination-urban-junk-fees-index-2026.json", "catalog/pages.json",
+  "LICENSE", "CITATION.cff", ".zenodo.json", "kaggle/dataset-metadata.json"]) {
+  test(`reject ${path} drift for a bound package`, t => {
+    const f = fixture(t);
+    bindDataset(f);
+    f.write(path, f.read(path) + "\n");
+    f.gate(`${published}: snapshot SHA-256 mismatch for ${path}`);
+  });
+}
+
+test("changing data and refreshing the published receipt still fails against the tag", t => {
+  const f = fixture(t);
+  bindDataset(f);
+  const path = "catalog/pages.json";
+  const changed = f.read(path) + "\n";
+  f.write(path, changed);
+  const receipt = f.json(receiptPath);
+  receipt.sha256[path] = sha256(changed);
+  f.save(receiptPath, receipt);
+  f.gate(`${published}: tag SHA-256 mismatch for ${path}`);
 });
 
 for (const phase of ["prepack", "postinstall"]) {

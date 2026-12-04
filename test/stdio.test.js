@@ -25,6 +25,8 @@ describe("MCP client using JSON-RPC over child process stdio", () => {
     return result.structuredContent;
   }
   it("negotiates tool and resource capabilities and publishes typed contracts", async () => {
+    const { name, version } = JSON.parse(readFileSync(new URL("../package.json", cliURL), "utf8"));
+    assert.deepEqual(client.getServerVersion(), { name, version }, "MCP stdio package identity");
     const caps = client.getServerCapabilities();
     assert.ok(caps.tools && caps.resources);
     const { tools } = await client.listTools();

@@ -26,8 +26,8 @@ function checkFiles(tag, receipt, paths, read, label) {
   assert.equal(rows, receipt.row_count, `${tag}: row count`);
 }
 
-export function verifyReceipts(tag, sourcePaths, read, git) {
-  assert.match(tag, tagPattern);
+export function verifyReceipts(tag, sourcePaths, read, git, { requirePublished = false } = {}) {
+  assert.match(tag, tagPattern, `${tag}: invalid dataset receipt tag`);
   const publications = JSON.parse(read("release/publications.json"));
   // Independently verified against the deposited ZIP and Zenodo record 24794910.
   // Retain this publication even when checking an untagged successor.
@@ -40,6 +40,9 @@ export function verifyReceipts(tag, sourcePaths, read, git) {
     .map(path => path.slice("release/".length, -5));
   for (const required of [tag, ...Object.keys(publications)]) {
     assert.ok(receipts.includes(required), `Missing receipt for ${required}`);
+  }
+  if (requirePublished) {
+    assert.ok(Object.hasOwn(publications, tag), `${tag}: dataset binding requires a published receipt`);
   }
 
   for (const name of receipts) {
