@@ -5,9 +5,13 @@ export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const metadata = [".zenodo.json", "CITATION.cff", "LICENSE", "catalog/pages.json", "kaggle/dataset-metadata.json"];
 const tagPattern = /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
+export const governedDirectory = path => /^(datasets|catalog|kaggle)\//.test(path);
+
 function checkFiles(tag, receipt, paths, read, label) {
   const datasets = paths.filter(path => path.startsWith("datasets/"));
   const inventory = [...datasets, ...metadata].sort();
+  assert.deepEqual(paths.filter(governedDirectory).sort(), inventory.filter(governedDirectory),
+    `${tag}: ${label} governed directory inventory`);
   assert.deepEqual(Object.keys(receipt.sha256).sort(), inventory, `${tag}: ${label} receipt inventory`);
   const studies = datasets.filter(path => path.endsWith(".json"));
   assert.deepEqual(datasets.sort(), studies.flatMap(path => [path, path.slice(0, -5) + ".csv"]).sort(),
@@ -49,7 +53,7 @@ export function verifyReceipts(tag, sourcePaths, read, git) {
     }
     const commit = git("rev-parse", "--verify", `refs/tags/${name}^{commit}`).toString().trim();
     if (identity) assert.equal(commit, identity.commit, `${name}: published tag commit`);
-    const paths = git("ls-tree", "-rz", "--name-only", commit, "--", "datasets").toString().split("\0").filter(Boolean);
+    const paths = git("ls-tree", "-rz", "--name-only", commit, "--", "datasets", "catalog", "kaggle").toString().split("\0").filter(Boolean);
     checkFiles(name, receipt, paths, path => git("cat-file", "blob", `${commit}:${path}`), "tag");
   }
   return JSON.parse(read(`release/${tag}.json`));

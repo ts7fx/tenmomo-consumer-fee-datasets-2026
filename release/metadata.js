@@ -9,6 +9,7 @@ export function verifyPackageMetadata(read, version) {
   const cff = load(read("CITATION.cff").toString("utf8"));
   assert.equal(pkg.version, version, "npm package version");
   assert.equal(server.version, version, "MCP manifest version");
+  assert.ok(pkg.mcpName, "npm mcpName");
   assert.equal(server.name, pkg.mcpName, "MCP registry name");
   assert.deepEqual(server.packages, [{
     registryType: "npm", identifier: pkg.name, version, transport: { type: "stdio" }

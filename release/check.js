@@ -5,13 +5,18 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyPackageMetadata } from "./metadata.js";
-import { sha256, verifyReceipts } from "./receipts.js";
+import { governedDirectory, sha256, verifyReceipts } from "./receipts.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), "consumer-fees-release-"));
 const git = (...args) => execFileSync("git", args, { cwd: root });
 const run = (cwd, command, ...args) => execFileSync(command, args, { cwd, stdio: "inherit" });
 const reader = dir => path => readFileSync(join(dir, path));
+
+function sourcePaths() {
+  return git("ls-files", "-z", "--cached", "--others", "--exclude-standard").toString()
+    .split("\0").filter(path => path && existsSync(join(root, path))).sort();
+}
 
 function inventory(dir, prefix = "") {
   return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap(entry => {
@@ -37,8 +42,7 @@ try {
   // Generate the reference dist in isolation so stale local compiler output cannot authorize itself.
   const reference = join(scratch, "reference");
   mkdirSync(reference);
-  const paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").toString()
-    .split("\0").filter(path => path && existsSync(join(root, path)));
+  const paths = sourcePaths();
   for (const path of paths) {
     assert.ok(lstatSync(join(root, path)).isFile(), `Expected a regular source file at ${path}`);
     mkdirSync(dirname(join(reference, path)), { recursive: true });
@@ -60,8 +64,7 @@ try {
   // receipted CSVs, must match the reference. Governed directories admit only receipt entries.
   const [plan] = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--ignore-scripts", "--json"], { cwd: reference }));
   const expected = Object.fromEntries(plan.files.map(({ path }) => {
-    const governed = /^(datasets|catalog|kaggle)\//.test(path);
-    if (governed) assert.ok(Object.hasOwn(receipt.sha256, path), `Unreceipted package file ${path}`);
+    if (governedDirectory(path)) assert.ok(Object.hasOwn(receipt.sha256, path), `Unreceipted package file ${path}`);
     return [path, receipt.sha256[path] ?? sha256(read(path))];
   }));
   const required = ["CITATION.cff", "LICENSE", "catalog/pages.json", "server.json", "package.json",
@@ -85,6 +88,7 @@ try {
   run(consumer, "npm", "install", "--no-audit", "--no-fund", tarball);
   verifyTree(join(consumer, "node_modules", pkg.name), expected, "installed package", pkg.version);
 
+  assert.deepEqual(sourcePaths(), paths, "Checkout file inventory after packaging");
   for (const path of paths) {
     assert.ok(read(path).equals(readFileSync(join(root, path))), `Checkout changed during release check: ${path}`);
   }
