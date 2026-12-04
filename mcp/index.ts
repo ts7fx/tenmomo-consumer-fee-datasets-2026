@@ -56,8 +56,8 @@ export function listDatasets(args: ListDatasetsInput = {}): ListDatasetsResult {
 function tokens(value?: string) {
   return value ? normalize(value).split(" ") : [];
 }
-function matches(text: string, terms: string[]) {
-  return terms.every(term => text.includes(term));
+function matches(text: string, terms: string[], alias?: string) {
+  return terms.every(term => term === alias || text.includes(term));
 }
 export function queryFees(args: QueryFeesInput = {}): QueryFeesResult {
   const filter = queryInput.parse(args);
@@ -67,7 +67,7 @@ export function queryFees(args: QueryFeesInput = {}): QueryFeesResult {
   const feeType = tokens(filter.fee_type);
   const keyword = tokens(filter.keyword);
   const selected = rows.filter(row => matches(row.category, category) && matches(row.provider, provider)
-    && matches(row.feeText, feeType) && matches(row.keyword, keyword));
+    && matches(row.feeText, feeType, row.feeAlias) && matches(row.keyword, keyword, row.feeAlias));
   const end = filter.offset + filter.limit;
   return { total: selected.length, offset: filter.offset, next_offset: end < selected.length ? end : null,
     rows: selected.slice(filter.offset, end).map(row => row.hit) };

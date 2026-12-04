@@ -31,7 +31,7 @@ export const metadataSchema = z.object({
 export type Hit = z.infer<typeof hitSchema>;
 type Source = z.infer<typeof source>;
 type Metadata = z.infer<typeof metadataSchema>;
-type IndexedRow = { category: string; provider: string; feeText: string; keyword: string; hit: Hit };
+type IndexedRow = { category: string; provider: string; feeText: string; keyword: string; feeAlias?: string; hit: Hit };
 type IndexedStudy = {
   id: string;
   json: string;
@@ -88,11 +88,15 @@ function indexStudy(file: string): IndexedStudy {
     }
     const category = normalize([study.beat, id, record.category].join(" "));
     const feeText = normalize([id, ...terms].join(" "));
+    // The live rental export calls the temporary card authorization a hold in this field.
+    const feeAlias = id === "auto-rental-young-driver-additional-driver-fees-index-2026"
+      && typeof record.debit_holds === "string" && normalize(record.debit_holds).split(" ").includes("hold")
+      ? "authorization" : undefined;
     // Some card rows identify the issuer only in the policy citation.
     const issuer = id === "store-credit-card-apr-index-2026" ? record.policy_page : "";
     const provider = normalize([record.retailer, record.brand, issuer].join(" "));
     const keyword = normalize([feeText, category, study.title, study.description, record.policy_page, ...sources.flatMap(s => [s.label, s.url])].join(" "));
-    return { category, provider, feeText, keyword, hit: freeze({ dataset: id, record, citation, sources }) };
+    return { category, provider, feeText, keyword, feeAlias, hit: freeze({ dataset: id, record, citation, sources }) };
   });
   const primarySources = freeze([...references.values()]);
   const metadata: Metadata = freeze({
