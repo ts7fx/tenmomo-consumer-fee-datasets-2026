@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { conceptDOI, verifyPackageMetadata } from "../release/metadata.js";
 import { parse } from "csv-parse/sync";
 import { getDataset, listDatasets, queryFees } from "../dist/index.js";
 
 const directory = new URL("../datasets/", import.meta.url);
 const read = name => readFileSync(new URL(name, directory), "utf8");
 const { datasets: catalog, pages } = listDatasets({ include_sources: true });
+const readRoot = path => readFileSync(new URL("../" + path, import.meta.url));
+const { version } = JSON.parse(readRoot("package.json"));
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 
 test("catalog inventories every study and both formats in the 2026 release", () => {
@@ -34,6 +37,7 @@ for (const s of catalog) {
     assert.equal(header.length, s.columns.length);
     assert.equal(new Set(rows.map(r => r.record.rank)).size, total);
     assert.deepEqual(rows.map(r => r.record), study.records);
+    assert.equal(`${study.study_slug}-2026`, s.id);
     assert.equal(study.url, "https://tenmomo.com/research/" + s.id);
     assert.ok(readme.includes(`(${study.url})`));
     assert.deepEqual(s.citation, {
@@ -68,26 +72,18 @@ for (const s of catalog) {
 }
 
 test("registry manifest identifies the same npm release and stdio entry", () => {
-  const json = f => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
-  const pkg = json("../package.json");
-  const manifest = json("../server.json");
-  assert.equal(pkg.mcpName, manifest.name);
-  assert.equal(pkg.version, manifest.version);
-  assert.deepEqual(manifest.packages, [{ registryType: "npm", identifier: pkg.name,
-    version: pkg.version, transport: { type: "stdio" } }]);
+  verifyPackageMetadata(readRoot, version);
+  const lock = JSON.parse(readRoot("package-lock.json"));
+  assert.equal(lock.version, version, "package-lock.json version");
+  assert.equal(lock.packages[""].version, version, 'package-lock.json packages[""] version');
 });
 
 test("archive manifests cover the release files and distinguish the concept DOI", () => {
-  const readRoot = name => readFileSync(new URL("../" + name, import.meta.url), "utf8");
   const zenodo = JSON.parse(readRoot(".zenodo.json"));
   const { resources } = JSON.parse(readRoot("kaggle/dataset-metadata.json"));
   assert.deepEqual(resources.map(r => r.path).sort(), readdirSync(directory).sort());
-  const { version } = JSON.parse(readRoot("package.json"));
   assert.equal(zenodo.version, "v" + version);
-  assert.ok(readRoot("CITATION.cff").includes(`version: "v${version}"`));
-  const doi = "10.5281/zenodo.24749358";
-  assert.ok(zenodo.description.includes("https://doi.org/" + doi));
-  assert.ok(readRoot("CITATION.cff").includes(doi));
+  assert.ok(zenodo.description.includes("https://doi.org/" + conceptDOI));
   assert.ok(!Object.hasOwn(zenodo, "doi"));
   for (const study of catalog) {
     assert.ok(zenodo.related_identifiers.some(r => r.identifier === study.citation.study_url));

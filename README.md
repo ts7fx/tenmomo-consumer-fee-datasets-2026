@@ -93,7 +93,11 @@ Use `listDatasets()` to discover study IDs and `getDataset(id)` to read a copy o
 
 Use `parseDataset(decodedJson, sourceName)` to validate an export you've loaded separately. It returns a typed `Dataset` for schema version `1.0`. If validation fails, the error includes the optional source name and offending field paths, such as `records[2].policy_url`.
 
-Run `npm test` to check the exports, validation, CLI, tools and resources. Run `bash test/package-smoke.sh` to install a fresh tarball, compile and run the [TypeScript consumer example](examples/consumer.mts), and exercise the packaged SDK, CLI and MCP server.
+Run `npm test` for the source tests, including from a Git-less source archive. For the release check, fetch the release tags with `git fetch origin --tags`, install development dependencies with `npm ci`, and run `npm run release:check`. CI uses Node 20 and 24.
+
+The release check copies the working sources before running tests or pack hooks. It builds a clean reference with TypeScript and uses npm’s dry-run file inventory to verify every path and SHA-256 in the actual tarball and fresh installation. The installed SDK, CLI and MCP stdio tests all use that installation. The normal npm prepack build still runs for packaging and publication.
+
+The [published receipt](release/v2026.12.1.json) covers the CSV and JSON exports, catalog, license, CFF, Kaggle and Zenodo metadata. The [offline publication record](release/publications.json) pins the tag commit, version DOI and deposited ZIP digest. For a candidate, update the package, lock, MCP, CFF and Zenodo versions and add a versioned receipt with reviewed hashes and study and row counts. Retain historical publication records and receipts. An untagged candidate omits `published`. When a candidate tag exists its governed files must match the receipt. Add a publication identity to both records after verifying the deposit.
 
 ## Methodology
 
